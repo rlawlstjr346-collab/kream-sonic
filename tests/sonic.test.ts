@@ -1,15 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SKUS, buildYoutubeEmbedUrl, formatKrw, getSkuById } from '../src/data/catalog';
+import { DEFAULT_SKU_ID, SKUS, buildYoutubeEmbedUrl, formatKrw, getSkuById } from '../src/data/catalog';
 
 const ROOT = path.resolve(__dirname, '..');
-const VERIFIED_IDS = ['348143', '539228', '699225', '508272'];
+const VERIFIED_IDS = ['62649', '348143'];
 const EMOJI_RE = /\p{Extended_Pictographic}/u;
 
-describe('SONIC. Simplified Catalog & Verified KREAM SKUs', () => {
-  it('contains exactly the 4 verified KREAM headphone SKUs with real product URLs and local WebP assets', () => {
+describe('SONIC. Verified Real-Transit Flagship KREAM SKUs', () => {
+  it('contains only the frame-verified real-transit flagship KREAM SKUs with valid product URLs and local WebP assets', () => {
     expect(SKUS.map((s) => s.id)).toEqual(VERIFIED_IDS);
+    expect(DEFAULT_SKU_ID).toBe('62649');
 
     for (const sku of SKUS) {
       expect(sku.kreamUrl).toBe(`https://kream.co.kr/products/${sku.id}`);
@@ -25,25 +26,27 @@ describe('SONIC. Simplified Catalog & Verified KREAM SKUs', () => {
     }
   });
 
-  it('resolves valid SKUs and falls back to AirPods Max (348143) for unknown IDs', () => {
-    expect(getSkuById('539228').shortName).toBe('WH-1000XM6');
-    expect(getSkuById('invalid').id).toBe('348143');
+  it('resolves valid SKUs and falls back to WH-1000XM5 (62649) for unknown IDs', () => {
+    expect(getSkuById('348143').shortName).toBe('AirPods Max');
+    expect(getSkuById('62649').shortName).toBe('WH-1000XM5');
+    expect(getSkuById('invalid').id).toBe('62649');
+    expect(formatKrw(479000)).toBe('479,000원');
     expect(formatKrw(769000)).toBe('769,000원');
   });
 });
 
-describe('Verified Overseas Binaural Noise-Test YouTube Embeds & Intro-Skip Start', () => {
-  it('maps each SKU to a unique embeddable video with non-zero defaultStart and real noise/ANC chapters', () => {
+describe('Verified Real-Subway Binaural YouTube Embeds & Intro-Skip Start', () => {
+  it('maps each SKU to a unique real-transit binaural video with non-zero defaultStart and 2-3 verified field chapters', () => {
     const ids = new Set<string>();
     for (const sku of SKUS) {
       expect(sku.video.videoId).toMatch(/^[a-zA-Z0-9_-]{11}$/);
       expect(sku.video.watchUrl).toBe(`https://www.youtube.com/watch?v=${sku.video.videoId}`);
       expect(sku.video.defaultStart).toBeGreaterThan(0);
-      expect(sku.video.chapters.length).toBeGreaterThanOrEqual(3);
-      expect(sku.video.chapters.length).toBeLessThanOrEqual(4);
+      expect(sku.video.chapters.length).toBeGreaterThanOrEqual(2);
+      expect(sku.video.chapters.length).toBeLessThanOrEqual(3);
       ids.add(sku.video.videoId);
 
-      // defaultStart must match one of the verified chapter timestamps
+      // defaultStart must match one of the verified real-transit chapter timestamps
       expect(sku.video.chapters.some((c) => c.seconds === sku.video.defaultStart)).toBe(true);
 
       for (const ch of sku.video.chapters) {
@@ -53,15 +56,15 @@ describe('Verified Overseas Binaural Noise-Test YouTube Embeds & Intro-Skip Star
         expect(EMOJI_RE.test(ch.label)).toBe(false);
       }
     }
-    expect(ids.size).toBe(4);
+    expect(ids.size).toBe(VERIFIED_IDS.length);
   });
 
   it('builds official YouTube embed URLs starting directly at defaultStart and supports autoplay on chip click', () => {
-    expect(buildYoutubeEmbedUrl('pzt17oKLGFM', 511, false)).toBe(
-      'https://www.youtube.com/embed/pzt17oKLGFM?start=511&rel=0&modestbranding=1'
+    expect(buildYoutubeEmbedUrl('JBFsca3MwLo', 190, false)).toBe(
+      'https://www.youtube.com/embed/JBFsca3MwLo?start=190&rel=0&modestbranding=1'
     );
-    expect(buildYoutubeEmbedUrl('VWzsr2t7dHY', 439, true)).toBe(
-      'https://www.youtube.com/embed/VWzsr2t7dHY?start=439&autoplay=1&rel=0&modestbranding=1'
+    expect(buildYoutubeEmbedUrl('-zE1CsM-XLE', 259, true)).toBe(
+      'https://www.youtube.com/embed/-zE1CsM-XLE?start=259&autoplay=1&rel=0&modestbranding=1'
     );
   });
 });

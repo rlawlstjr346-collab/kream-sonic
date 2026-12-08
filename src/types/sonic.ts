@@ -1,4 +1,4 @@
-export type SkuId = '348143' | '539228' | '699225' | '508272';
+export type SkuId = '62649' | '348143';
 
 export interface VideoChapter {
   label: string;

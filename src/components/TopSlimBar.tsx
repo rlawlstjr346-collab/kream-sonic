@@ -20,7 +20,7 @@ export function TopSlimBar({
       className="sticky top-0 z-40 h-[52px] w-full bg-white/95 backdrop-blur-sm border-b"
       style={{ borderColor: 'rgba(0, 0, 0, 0.06)' }}
     >
-      <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-2 sm:gap-4 px-3.5 sm:px-6 lg:px-10">
         {/* Left: Clean Neutral Wordmark */}
         <button
           type="button"
@@ -34,11 +34,11 @@ export function TopSlimBar({
           SONIC<span className="text-[#EF6253]">.</span>
         </button>
 
-        {/* Center: Clean 4 Model Tabs (Zero badges/clutter) */}
-        {!isNoteOpen ? (
+        {/* Center: Clean Verified Flagship Tabs (Hidden automatically if single SKU) */}
+        {!isNoteOpen && SKUS.length > 1 ? (
           <nav
             aria-label="모델 선택"
-            className="no-scrollbar flex min-w-0 flex-1 items-center justify-start md:justify-center gap-1 sm:gap-2 overflow-x-auto"
+            className="no-scrollbar flex min-w-0 flex-1 items-center justify-center gap-1 sm:gap-2 overflow-x-auto"
           >
             {SKUS.map((sku) => {
               const active = sku.id === activeSkuId;
@@ -50,7 +50,7 @@ export function TopSlimBar({
                   aria-pressed={active}
                   data-sku-chip={sku.id}
                   className={[
-                    'shrink-0 rounded-full px-3.5 h-[32px] text-[13px] tracking-[-0.01em] transition-colors cursor-pointer',
+                    'shrink-0 rounded-full px-2.5 sm:px-3.5 h-[30px] sm:h-[32px] text-[12px] sm:text-[13px] tracking-[-0.01em] transition-colors cursor-pointer',
                     active
                       ? 'bg-[#222222] text-white font-semibold'
                       : 'text-[#595959] font-medium hover:bg-[#F4F4F4] hover:text-[#222222]',
@@ -71,7 +71,7 @@ export function TopSlimBar({
           onClick={onToggleNote}
           data-testid="toggle-planning-note"
           className={[
-            'shrink-0 inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13px] font-semibold tracking-[-0.01em] transition-colors cursor-pointer',
+            'shrink-0 inline-flex items-center gap-1.5 rounded-md px-2.5 sm:px-3.5 h-[32px] sm:h-[34px] text-[12px] sm:text-[13px] font-semibold tracking-[-0.01em] transition-colors cursor-pointer',
             isNoteOpen
               ? 'bg-[#F4F4F4] text-[#222222] hover:bg-[#EAEAEA]'
               : 'bg-[#222222] text-white hover:bg-[#3A3A3A]',

@@ -29,7 +29,7 @@ export function BinauralVideoSection({ sku }: BinauralVideoSectionProps) {
         바이노럴 마이크 수음 · 사운드 테스트
       </h2>
       <p className="mt-2 text-[14.5px] leading-[1.6] text-[#595959]">
-        이어폰이나 헤드폰을 착용하고 재생하면 머리 모형 마이크로 실제 수음된 노이즈캔슬링 차음과 음질 변화를 들을 수 있습니다.
+        이어폰이나 헤드폰을 착용하고 재생하면 실제 지하철 현장에서 바이노럴 마이크로 수음된 노이즈캔슬링 차음 변화를 바로 들을 수 있습니다.
       </p>
 
       {/* Clean 16:9 Responsive Official YouTube Embed (Starts directly at verified ANC test second) */}
