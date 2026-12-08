@@ -1,6 +1,6 @@
 import { SKUS } from '../data/catalog';
 import type { SkuId } from '../types/sonic';
-import { IconArrowLeft, IconFileText } from './Icons';
+import { IconArrowLeft } from './Icons';
 
 interface TopSlimBarProps {
   activeSkuId: SkuId;
@@ -17,33 +17,28 @@ export function TopSlimBar({
 }: TopSlimBarProps) {
   return (
     <header
-      className="sticky top-0 z-40 h-12 w-full bg-white/95 backdrop-blur-sm border-b"
+      className="sticky top-0 z-40 h-[52px] w-full bg-white/95 backdrop-blur-sm border-b"
       style={{ borderColor: 'rgba(0, 0, 0, 0.06)' }}
     >
-      <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 lg:px-10">
-        {/* Left: Neutral SONIC. wordmark */}
+      <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+        {/* Left: Clean Neutral Wordmark */}
         <button
           type="button"
           onClick={() => {
             if (isNoteOpen) onToggleNote();
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="flex shrink-0 items-center gap-2 text-left focus:outline-none cursor-pointer"
-          aria-label="SONIC. 홈으로 이동"
+          className="shrink-0 text-[18px] font-bold tracking-[-0.04em] text-[#222222] cursor-pointer focus:outline-none"
+          aria-label="SONIC. 홈"
         >
-          <span className="text-[17px] font-bold tracking-[-0.04em] text-[#222222]">
-            SONIC<span className="text-[#EF6253]">.</span>
-          </span>
-          <span className="hidden sm:inline-block font-mono-tech text-[10px] tracking-[0.06em] uppercase text-[#666666] border-l border-black/10 pl-2">
-            HATS LAB
-          </span>
+          SONIC<span className="text-[#EF6253]">.</span>
         </button>
 
-        {/* Center: 4 SKU Switcher Chips */}
+        {/* Center: Clean 4 Model Tabs (Zero badges/clutter) */}
         {!isNoteOpen ? (
           <nav
-            aria-label="헤드폰 SKU 선택"
-            className="no-scrollbar flex min-w-0 flex-1 items-center justify-start md:justify-center gap-1.5 overflow-x-auto py-1"
+            aria-label="모델 선택"
+            className="no-scrollbar flex min-w-0 flex-1 items-center justify-start md:justify-center gap-1 sm:gap-2 overflow-x-auto"
           >
             {SKUS.map((sku) => {
               const active = sku.id === activeSkuId;
@@ -55,59 +50,40 @@ export function TopSlimBar({
                   aria-pressed={active}
                   data-sku-chip={sku.id}
                   className={[
-                    'shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 h-[30px] text-[12px] font-medium tracking-[-0.01em] transition-colors cursor-pointer border',
+                    'shrink-0 rounded-full px-3.5 h-[32px] text-[13px] tracking-[-0.01em] transition-colors cursor-pointer',
                     active
-                      ? 'bg-[#222222] text-white border-[#222222]'
-                      : 'bg-[#F4F4F4] text-[#222222] border-transparent hover:border-black/15',
+                      ? 'bg-[#222222] text-white font-semibold'
+                      : 'text-[#595959] font-medium hover:bg-[#F4F4F4] hover:text-[#222222]',
                   ].join(' ')}
                 >
-                  <span>{sku.shortName}</span>
-                  {sku.chipBadge && (
-                    <span
-                      className={[
-                        'rounded-full px-1.5 py-[1px] text-[10px] font-semibold leading-[1.3]',
-                        active
-                          ? 'bg-white/15 text-white'
-                          : sku.tradeType === 'BRAND_DIRECT'
-                            ? 'bg-white text-[#222222] border border-black/10'
-                            : 'bg-[#222222]/8 text-[#595959]',
-                      ].join(' ')}
-                    >
-                      {sku.chipBadge}
-                    </span>
-                  )}
+                  {sku.shortName}
                 </button>
               );
             })}
           </nav>
         ) : (
-          <div className="hidden md:flex flex-1 items-center justify-center text-[12px] font-medium text-[#666666]">
-            기획 노트 · KREAM 테크 헤드폰 청감 쇼룸 설계 근거
-          </div>
+          <div className="flex-1" />
         )}
 
-        {/* Right: High-readability Planning Note toggle */}
+        {/* Right: Single clean Concept Note toggle */}
         <button
           type="button"
           onClick={onToggleNote}
           data-testid="toggle-planning-note"
           className={[
-            'shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 h-[32px] text-[12px] font-semibold tracking-[-0.01em] transition-colors cursor-pointer border',
+            'shrink-0 inline-flex items-center gap-1.5 rounded-md px-3.5 h-[34px] text-[13px] font-semibold tracking-[-0.01em] transition-colors cursor-pointer',
             isNoteOpen
-              ? 'bg-[#F4F4F4] text-[#222222] border-black/15 hover:bg-[#EAEAEA]'
-              : 'bg-[#222222] text-white border-[#222222] hover:bg-[#3A3A3A]',
+              ? 'bg-[#F4F4F4] text-[#222222] hover:bg-[#EAEAEA]'
+              : 'bg-[#222222] text-white hover:bg-[#3A3A3A]',
           ].join(' ')}
         >
           {isNoteOpen ? (
             <>
               <IconArrowLeft size={14} />
-              <span>PDP로 돌아가기</span>
+              <span>상품 보기</span>
             </>
           ) : (
-            <>
-              <IconFileText size={14} />
-              <span>기획 노트</span>
-            </>
+            <span>기획 노트</span>
           )}
         </button>
       </div>
