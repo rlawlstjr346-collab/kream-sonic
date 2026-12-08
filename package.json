@@ -8,8 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 3050 --strictPort",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "images:process": "node scripts/process_images.mjs"
+    "test": "vitest run"
   },
   "dependencies": {
     "react": "^19.0.0",
