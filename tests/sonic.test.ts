@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SKU_ID, SKUS, buildYoutubeEmbedUrl, formatKrw, getSkuById } from '../src/data/catalog';
+import { NOTE_REFERENCE_MEDIA } from '../src/data/noteReference';
 
 const ROOT = path.resolve(__dirname, '..');
 const VERIFIED_IDS = ['62649', '348143'];
@@ -66,5 +67,26 @@ describe('Verified Real-Subway Binaural YouTube Embeds & Intro-Skip Start', () =
     expect(buildYoutubeEmbedUrl('-zE1CsM-XLE', 259, true)).toBe(
       'https://www.youtube.com/embed/-zE1CsM-XLE?start=259&autoplay=1&rel=0&modestbranding=1'
     );
+  });
+});
+
+describe('Concept Note (/note) Editorial Media & 4-Section Integrity', () => {
+  it('references an existing local WebP binaural dummy-head photograph and a distinct embeddable overseas video with zero emojis', () => {
+    const photoPath = path.join(ROOT, 'public', NOTE_REFERENCE_MEDIA.photo.imagePath.replace(/^\//, ''));
+    expect(fs.existsSync(photoPath), `Missing note photo: ${photoPath}`).toBe(true);
+    expect(NOTE_REFERENCE_MEDIA.video.videoId).toMatch(/^[a-zA-Z0-9_-]{11}$/);
+    expect(SKUS.some((s) => s.video.videoId === NOTE_REFERENCE_MEDIA.video.videoId)).toBe(false);
+    expect(NOTE_REFERENCE_MEDIA.video.watchUrl).toBe(
+      `https://www.youtube.com/watch?v=${NOTE_REFERENCE_MEDIA.video.videoId}`
+    );
+    expect(EMOJI_RE.test(NOTE_REFERENCE_MEDIA.photo.caption)).toBe(false);
+    expect(EMOJI_RE.test(NOTE_REFERENCE_MEDIA.video.caption)).toBe(false);
+
+    const noteSrc = fs.readFileSync(path.join(ROOT, 'src/components/PlanningNoteView.tsx'), 'utf8');
+    expect(EMOJI_RE.test(noteSrc)).toBe(false);
+    expect(noteSrc).toContain('data-note-section="01"');
+    expect(noteSrc).toContain('data-note-section="02"');
+    expect(noteSrc).toContain('data-note-section="03"');
+    expect(noteSrc).toContain('data-note-section="04"');
   });
 });

@@ -1,5 +1,5 @@
 {
-  "notes": "Creative Commons studio product photographs used in SONIC. active catalog (2 flagship KREAM SKUs).",
+  "notes": "Creative Commons studio product photographs and editorial binaural dummy-head photograph used in SONIC.",
   "images": [
     {
       "skuId": "62649",
@@ -16,6 +16,16 @@
       "pageUrl": "https://commons.wikimedia.org/wiki/File:Apple_airpods_max_1.jpg",
       "license": "CC BY-SA 3.0 de",
       "author": "Arne Müseler"
+    },
+    {
+      "id": "note-binaural-rig",
+      "processedWebpPath": "public/images/note/binaural-rig.webp",
+      "title": "File:Georg Neumann Ku 100 Dummy Head.jpg",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Georg_Neumann_Ku_100_Dummy_Head.jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Georg_Neumann_Ku_100_Dummy_Head.jpg",
+      "license": "CC BY-SA 2.0",
+      "author": "EJ Posselius",
+      "note": "Real Georg Neumann KU 100 binaural dummy head microphone photographed in studio"
     }
   ]
 }
