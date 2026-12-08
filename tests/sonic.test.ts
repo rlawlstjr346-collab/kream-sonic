@@ -18,7 +18,6 @@ describe('SONIC. Simplified Catalog & Verified KREAM SKUs', () => {
       const imgPath = path.join(ROOT, 'public', sku.imagePath.replace(/^\//, ''));
       expect(fs.existsSync(imgPath), `Missing image asset: ${imgPath}`).toBe(true);
 
-      // Enforce zero Unicode emojis in catalog labels & titles
       expect(EMOJI_RE.test(sku.koName)).toBe(false);
       expect(EMOJI_RE.test(sku.enName)).toBe(false);
       expect(EMOJI_RE.test(sku.video.title)).toBe(false);
@@ -33,18 +32,23 @@ describe('SONIC. Simplified Catalog & Verified KREAM SKUs', () => {
   });
 });
 
-describe('Verified Overseas Binaural YouTube Embeds & Timestamps', () => {
-  it('maps each SKU to a unique valid 11-character YouTube video ID with accurate chapter timestamps', () => {
+describe('Verified Overseas Binaural Noise-Test YouTube Embeds & Intro-Skip Start', () => {
+  it('maps each SKU to a unique embeddable video with non-zero defaultStart and real noise/ANC chapters', () => {
     const ids = new Set<string>();
     for (const sku of SKUS) {
       expect(sku.video.videoId).toMatch(/^[a-zA-Z0-9_-]{11}$/);
       expect(sku.video.watchUrl).toBe(`https://www.youtube.com/watch?v=${sku.video.videoId}`);
+      expect(sku.video.defaultStart).toBeGreaterThan(0);
       expect(sku.video.chapters.length).toBeGreaterThanOrEqual(3);
+      expect(sku.video.chapters.length).toBeLessThanOrEqual(4);
       ids.add(sku.video.videoId);
 
+      // defaultStart must match one of the verified chapter timestamps
+      expect(sku.video.chapters.some((c) => c.seconds === sku.video.defaultStart)).toBe(true);
+
       for (const ch of sku.video.chapters) {
-        expect(ch.label.length).toBeGreaterThan(1);
-        expect(ch.seconds).toBeGreaterThanOrEqual(0);
+        expect(ch.seconds).toBeGreaterThan(0); // No 0:00 intro filler
+        expect(ch.label).not.toMatch(/마이크|통화|인트로/);
         expect(ch.timeLabel).toMatch(/^\d{1,2}:\d{2}$/);
         expect(EMOJI_RE.test(ch.label)).toBe(false);
       }
@@ -52,15 +56,12 @@ describe('Verified Overseas Binaural YouTube Embeds & Timestamps', () => {
     expect(ids.size).toBe(4);
   });
 
-  it('builds clean official YouTube embed URLs with optional start second and autoplay', () => {
-    expect(buildYoutubeEmbedUrl('97gTzS9VFxo')).toBe(
-      'https://www.youtube.com/embed/97gTzS9VFxo?rel=0&modestbranding=1'
+  it('builds official YouTube embed URLs starting directly at defaultStart and supports autoplay on chip click', () => {
+    expect(buildYoutubeEmbedUrl('pzt17oKLGFM', 511, false)).toBe(
+      'https://www.youtube.com/embed/pzt17oKLGFM?start=511&rel=0&modestbranding=1'
     );
-    expect(buildYoutubeEmbedUrl('97gTzS9VFxo', 354, true)).toBe(
-      'https://www.youtube.com/embed/97gTzS9VFxo?rel=0&modestbranding=1&start=354&autoplay=1'
-    );
-    expect(buildYoutubeEmbedUrl('97gTzS9VFxo', 0, true)).toBe(
-      'https://www.youtube.com/embed/97gTzS9VFxo?rel=0&modestbranding=1&autoplay=1'
+    expect(buildYoutubeEmbedUrl('VWzsr2t7dHY', 439, true)).toBe(
+      'https://www.youtube.com/embed/VWzsr2t7dHY?start=439&autoplay=1&rel=0&modestbranding=1'
     );
   });
 });

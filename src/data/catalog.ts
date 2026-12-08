@@ -14,16 +14,15 @@ export const SKUS: SkuItem[] = [
     kreamUrl: 'https://kream.co.kr/products/348143',
     imagePath: '/images/products/348143.webp',
     video: {
-      videoId: '97gTzS9VFxo',
-      channel: 'iPhonedo',
-      title: 'AirPods Max - Hear What It Actually Sounds Like (Headphones Required)',
-      watchUrl: 'https://www.youtube.com/watch?v=97gTzS9VFxo',
+      videoId: 'pzt17oKLGFM',
+      channel: 'Aaron X Loud and Wireless',
+      title: 'AirPods Max 2 Review vs Max 1 vs AirPods Pro 3 - Hear the difference!',
+      watchUrl: 'https://www.youtube.com/watch?v=pzt17oKLGFM',
+      defaultStart: 511,
       chapters: [
-        { label: '바이노럴 수음 시작', timeLabel: '0:00', seconds: 0 },
-        { label: 'ANC 차음 수음', timeLabel: '5:54', seconds: 354 },
-        { label: '공간 음향 테스트', timeLabel: '6:47', seconds: 407 },
-        { label: '마이크 수음', timeLabel: '10:39', seconds: 639 },
-        { label: '음질 테스트', timeLabel: '12:23', seconds: 743 },
+        { label: '기내 · 대화 소음 ANC', timeLabel: '8:31', seconds: 511 },
+        { label: '주변음 허용 비교', timeLabel: '9:46', seconds: 586 },
+        { label: '바이노럴 음질 수음', timeLabel: '2:24', seconds: 144 },
       ],
     },
   },
@@ -40,14 +39,15 @@ export const SKUS: SkuItem[] = [
     kreamUrl: 'https://kream.co.kr/products/539228',
     imagePath: '/images/products/539228.webp',
     video: {
-      videoId: 'O8ozYT_F-OY',
-      channel: 'iPhonedo',
-      title: 'Hear what Sony WH-1000XM6 Sounds Like | Compared to XM5 and AirPods Pro',
-      watchUrl: 'https://www.youtube.com/watch?v=O8ozYT_F-OY',
+      videoId: 'VWzsr2t7dHY',
+      channel: 'Aaron X Loud and Wireless',
+      title: 'Sony WH-1000XM6 Review vs XM5, B&W Px7 S3, QC Ultra, AirPods Max',
+      watchUrl: 'https://www.youtube.com/watch?v=VWzsr2t7dHY',
+      defaultStart: 439,
       chapters: [
-        { label: '바이노럴 수음 테스트', timeLabel: '1:48', seconds: 108 },
-        { label: '폴딩 · 착용 구조', timeLabel: '8:12', seconds: 492 },
-        { label: '청감 요약', timeLabel: '12:47', seconds: 767 },
+        { label: '실환경 소음 ANC 수음', timeLabel: '7:19', seconds: 439 },
+        { label: '주변음 허용 · 오토 앰비언트', timeLabel: '9:08', seconds: 548 },
+        { label: '바이노럴 음질 성향', timeLabel: '10:01', seconds: 601 },
       ],
     },
   },
@@ -64,15 +64,15 @@ export const SKUS: SkuItem[] = [
     kreamUrl: 'https://kream.co.kr/products/699225',
     imagePath: '/images/products/699225.webp',
     video: {
-      videoId: 'TE2SkrKI-Ck',
-      channel: 'Aaron X Loud and Wireless',
-      title: 'Bose QC Ultra Headphones Review vs Sony WH-1000XM5 vs WH-1000XM4',
-      watchUrl: 'https://www.youtube.com/watch?v=TE2SkrKI-Ck',
+      videoId: 'ZoeERvQeG78',
+      channel: 'GYMCADDY',
+      title: 'Bose QC Ultra Headphones Review & Compared To Bose QC45 & Bose NC 700',
+      watchUrl: 'https://www.youtube.com/watch?v=ZoeERvQeG78',
+      defaultStart: 907,
       chapters: [
-        { label: 'ANC 차음 수음', timeLabel: '4:50', seconds: 290 },
-        { label: '주변음 수음', timeLabel: '7:40', seconds: 460 },
-        { label: '음질 테스트', timeLabel: '8:16', seconds: 496 },
-        { label: '마이크 수음', timeLabel: '3:14', seconds: 194 },
+        { label: '도로 · 기내 · 카페 ANC', timeLabel: '15:07', seconds: 907 },
+        { label: '주변음 · 돌발음 억제', timeLabel: '18:03', seconds: 1083 },
+        { label: '사운드 · 음질 분석', timeLabel: '10:00', seconds: 600 },
       ],
     },
   },
@@ -89,14 +89,15 @@ export const SKUS: SkuItem[] = [
     kreamUrl: 'https://kream.co.kr/products/508272',
     imagePath: '/images/products/508272.webp',
     video: {
-      videoId: 'BlLJRROJHEU',
-      channel: 'RecordingNOW',
-      title: 'I Tested the Most Expensive Wireless Headphone (Beoplay H100)',
-      watchUrl: 'https://www.youtube.com/watch?v=BlLJRROJHEU',
+      videoId: '10hfzYtkatY',
+      channel: 'RonOnTech',
+      title: 'Bang & Olufsen Beoplay H100 Headphones | Outdoor ANC & Sound Test',
+      watchUrl: 'https://www.youtube.com/watch?v=10hfzYtkatY',
+      defaultStart: 1901,
       chapters: [
-        { label: 'ANC 차음 테스트', timeLabel: '5:25', seconds: 325 },
-        { label: '음질 테스트', timeLabel: '6:04', seconds: 364 },
-        { label: '착용감 · 마감', timeLabel: '1:23', seconds: 83 },
+        { label: '야외 도로 소음 · 주변음', timeLabel: '31:41', seconds: 1901 },
+        { label: '차량 소음 ANC 전환', timeLabel: '32:21', seconds: 1941 },
+        { label: '음질 · 사운드 테스트', timeLabel: '35:08', seconds: 2108 },
       ],
     },
   },
@@ -113,15 +114,14 @@ export function formatKrw(amount: number): string {
 }
 
 export function buildYoutubeEmbedUrl(videoId: string, startSeconds?: number, autoplay = false): string {
-  const params = new URLSearchParams({
-    rel: '0',
-    modestbranding: '1',
-  });
+  const params = new URLSearchParams();
   if (typeof startSeconds === 'number' && startSeconds > 0) {
     params.set('start', String(startSeconds));
   }
   if (autoplay) {
     params.set('autoplay', '1');
   }
+  params.set('rel', '0');
+  params.set('modestbranding', '1');
   return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
 }

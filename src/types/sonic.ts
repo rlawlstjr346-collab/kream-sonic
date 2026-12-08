@@ -11,6 +11,8 @@ export interface BinauralVideo {
   channel: string;
   title: string;
   watchUrl: string;
+  /** Exact second where real ambient noise ANC OFF <-> ANC ON testing begins (skips intro) */
+  defaultStart: number;
   chapters: VideoChapter[];
 }
 

@@ -8,14 +8,14 @@ interface BinauralVideoSectionProps {
 }
 
 export function BinauralVideoSection({ sku }: BinauralVideoSectionProps) {
-  const [activeStart, setActiveStart] = useState<number | undefined>(undefined);
+  const [activeStart, setActiveStart] = useState<number>(sku.video.defaultStart);
   const [autoplay, setAutoplay] = useState(false);
 
-  // Reset playback state when switching SKU
+  // Jump directly to each model's verified ambient ANC test start point when switching SKU
   useEffect(() => {
-    setActiveStart(undefined);
+    setActiveStart(sku.video.defaultStart);
     setAutoplay(false);
-  }, [sku.id]);
+  }, [sku.id, sku.video.defaultStart]);
 
   const embedSrc = buildYoutubeEmbedUrl(sku.video.videoId, activeStart, autoplay);
 
@@ -32,12 +32,12 @@ export function BinauralVideoSection({ sku }: BinauralVideoSectionProps) {
         이어폰이나 헤드폰을 착용하고 재생하면 머리 모형 마이크로 실제 수음된 노이즈캔슬링 차음과 음질 변화를 들을 수 있습니다.
       </p>
 
-      {/* Clean 16:9 Responsive Official YouTube Embed */}
+      {/* Clean 16:9 Responsive Official YouTube Embed (Starts directly at verified ANC test second) */}
       <div className="mt-5 relative w-full aspect-video overflow-hidden rounded-xl bg-[#111111]">
         <iframe
-          key={`${sku.video.videoId}-${activeStart ?? 'init'}`}
+          key={`${sku.video.videoId}-${activeStart}-${autoplay ? 'play' : 'init'}`}
           src={embedSrc}
-          title={`${sku.shortName} 바이노럴 사운드 테스트 — ${sku.video.channel}`}
+          title={`${sku.shortName} 바이노럴 소음 테스트 — ${sku.video.channel}`}
           data-testid="binaural-youtube-iframe"
           className="absolute inset-0 h-full w-full border-0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -46,17 +46,18 @@ export function BinauralVideoSection({ sku }: BinauralVideoSectionProps) {
         />
       </div>
 
-      {/* Chapter Timestamp Chips */}
+      {/* Verified Noise / ANC / Sound Chapter Chips (No 0:00 intro, no mic filler) */}
       <div
         className="mt-4 flex flex-wrap items-center gap-2"
-        aria-label="구간 바로 이동"
+        aria-label="소음 테스트 구간 바로 이동"
       >
         {sku.video.chapters.map((ch) => {
-          const isCurrent = activeStart === ch.seconds && autoplay;
+          const isCurrent = activeStart === ch.seconds;
           return (
             <button
               key={`${sku.id}-${ch.seconds}`}
               type="button"
+              aria-pressed={isCurrent}
               data-timestamp-sec={ch.seconds}
               onClick={() => {
                 setActiveStart(ch.seconds);
@@ -84,7 +85,7 @@ export function BinauralVideoSection({ sku }: BinauralVideoSectionProps) {
           출처 · <span className="font-medium text-[#222222]">{sku.video.channel}</span> — {sku.video.title}
         </p>
         <a
-          href={sku.video.watchUrl}
+          href={`${sku.video.watchUrl}&t=${activeStart}s`}
           target="_blank"
           rel="noopener noreferrer"
           className="shrink-0 inline-flex items-center gap-0.5 text-[#595959] hover:text-[#222222] underline underline-offset-2"
