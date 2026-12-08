@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+:root {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --surface-page: #ffffff;
+  --surface-stage: #f4f4f4;
+  --surface-subtle: #fafafa;
+  --surface-recess: #ebebeb;
+
+  --ink-primary: #222222;
+  --ink-secondary: #595959;
+  --ink-muted: #666666;
+
+  --hairline: rgba(0, 0, 0, 0.06);
+  --hairline-strong: rgba(0, 0, 0, 0.14);
+  --accent-coral: #ef6253;
+  --accent-coral-hover: #dc5142;
+
+  /* Tactile motion physics */
+  --ease-ios-glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-tactile-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-crisp-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-press: 120ms;
+  --dur-micro: 160ms;
+  --dur-hover: 200ms;
+
+  /* Fluid typography */
+  --text-editorial-hero: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+  --text-editorial-h2: clamp(1.25rem, 1.05rem + 0.65vw, 1.55rem);
+  --text-pdp-price: clamp(1.375rem, 1.2rem + 0.5vw, 1.625rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  background-color: var(--surface-page);
+  color: var(--ink-primary);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+.tabular-nums,
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Teenage Engineering inspired physical keycap toggle */
+.te-chassis {
+  background: #ececec;
+  border: 1px solid rgba(0, 0, 0, 0.09);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.07);
+}
+
+.te-keycap {
+  background: #ffffff;
+  color: var(--ink-primary);
+  border: 1px solid rgba(0, 0, 0, 0.11);
+  box-shadow: 0 2px 0 #d5d5d5, 0 3px 6px rgba(0, 0, 0, 0.06);
+  transform: translateY(0);
+  transition:
+    transform var(--dur-micro) var(--ease-tactile-out),
+    box-shadow var(--dur-micro) var(--ease-tactile-out),
+    background-color var(--dur-micro) ease,
+    border-color var(--dur-micro) ease,
+    color var(--dur-micro) ease;
+}
+
+.te-keycap:hover:not([data-active="true"]) {
+  background: #fafafa;
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+.te-keycap:active,
+.te-keycap[data-active="true"] {
+  transform: translateY(1.5px);
+  box-shadow: none;
+}
+
+.te-keycap[data-active="true"] {
+  background: #222222;
+  color: #ffffff;
+  border-color: #222222;
+}
+
+/* Clean horizontal chip scroll without visible scrollbar */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* GPU-only spectrum bar */
+.spectrum-bar-fill {
+  transform-origin: bottom center;
+  will-change: transform;
+  transition: transform 70ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
