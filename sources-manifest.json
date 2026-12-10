@@ -18,6 +18,30 @@
       "author": "Arne Müseler"
     },
     {
+      "skuId": "178459",
+      "processedWebpPath": "public/images/products/178459.webp",
+      "title": "File:Sony WF-1000XM4.jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Sony_WF-1000XM4.jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "KKPCW (Kyu3)"
+    },
+    {
+      "skuId": "190148",
+      "processedWebpPath": "public/images/products/190148.webp",
+      "title": "File:AirPods Pro (2nd generation).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:AirPods_Pro_(2nd_generation).jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Hajoon0102"
+    },
+    {
+      "skuId": "109976",
+      "processedWebpPath": "public/images/products/109976.webp",
+      "title": "File:Marshall, IFA 2018, Berlin (P1070105).jpg",
+      "pageUrl": "https://commons.wikimedia.org/wiki/File:Marshall,_IFA_2018,_Berlin_(P1070105).jpg",
+      "license": "CC BY-SA 4.0",
+      "author": "Matti Blume"
+    },
+    {
       "id": "note-binaural-rig",
       "processedWebpPath": "public/images/note/binaural-rig.webp",
       "title": "File:Georg Neumann Ku 100 Dummy Head.jpg",

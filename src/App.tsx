@@ -64,8 +64,8 @@ export function App() {
       <div className="flex-1">
         {isNoteOpen ? (
           <PlanningNoteView
-            onBackToPdp={() => {
-              navigate('/', sku.id);
+            onSelectCategorySku={(targetSkuId) => {
+              navigate('/', targetSkuId);
               window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
             }}
           />
