@@ -99,6 +99,8 @@ describe('Concept Note (/note) Editorial Media, 4-Section Narrative & Category C
 
     const noteSrc = fs.readFileSync(path.join(ROOT, 'src/components/PlanningNoteView.tsx'), 'utf8');
     expect(EMOJI_RE.test(noteSrc)).toBe(false);
+    expect(noteSrc).not.toMatch(/\uAD73\uC774/);
+    expect(noteSrc).toContain('의식적으로');
     expect(noteSrc).toContain('data-note-section="01"');
     expect(noteSrc).toContain('data-note-section="02"');
     expect(noteSrc).toContain('data-note-section="03"');

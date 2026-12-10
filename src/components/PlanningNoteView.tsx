@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { AUDIO_CATEGORIES, buildYoutubeEmbedUrl } from '../data/catalog';
 import { NOTE_REFERENCE_MEDIA } from '../data/noteReference';
 import type { SkuId } from '../types/sonic';
@@ -10,11 +11,16 @@ interface PlanningNoteViewProps {
 export function PlanningNoteView({ onSelectCategorySku }: PlanningNoteViewProps) {
   const referenceEmbedSrc = buildYoutubeEmbedUrl(NOTE_REFERENCE_MEDIA.video.videoId, undefined, false);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+  }, []);
+
   return (
     <div className="w-full bg-white">
       <article
         data-testid="planning-note-view"
-        className="mx-auto w-full max-w-[820px] px-5 sm:px-8 pt-14 sm:pt-20 pb-28 sm:pb-36 text-[#262626] break-keep"
+        className="mx-auto w-full max-w-[820px] px-5 sm:px-8 pt-16 sm:pt-24 pb-28 sm:pb-36 scroll-mt-[72px] text-[#262626] break-keep"
       >
         {/* Editorial Header */}
         <header
@@ -34,10 +40,14 @@ export function PlanningNoteView({ onSelectCategorySku }: PlanningNoteViewProps)
 
           <div className="mt-8 space-y-5 text-[18px] sm:text-[20px] leading-[1.8] text-[#2B2B2B]">
             <p>
-              소비자는 고가의 테크 기기를 구매하기 전 반드시 실사용 후기와 실제 성능을 찾아보지만, 현재 KREAM TECH 상품란은 흰 배경 단품 사진과 시세표만 제공해 구매 직전 유저를 외부로 흘려보내고 있습니다.
+              소비자는 고가의 테크 기기를 구매하기 전 반드시 실사용 후기와 실제 성능을 찾아보지만, 흰 배경 단품 사진과 시세표만으로는 구매 직전 유저의 외부 이탈을 막을 수 없습니다.
             </p>
             <p>
-              정적인 상품란을 소비자와 상호작용하는 실체감 공간으로 바꾸기 위해, 헤드폰·이어폰의 소음 차단부터 스피커·오디오 셋업의 공간 울림까지 직접 귀로 확인하는 구조를 제안합니다.
+              정적인 상품란을 소비자와 상호작용하는 실체감 공간으로 바꿔 헤드폰·이어폰의 소음 차단부터 스피커·오디오 셋업의 공간 울림까지 직관적으로 들려주는 서비스를 제공해야{' '}
+              <strong className="font-bold text-[#111111]">
+                소비자들이 의식적으로 KREAM에 들어오고, 플랫폼 안에 머물며 실제 판매까지 이어지는 구조
+              </strong>
+              를 만들 수 있습니다.
             </p>
           </div>
         </header>
@@ -47,17 +57,25 @@ export function PlanningNoteView({ onSelectCategorySku }: PlanningNoteViewProps)
           {/* 01 */}
           <section data-note-section="01">
             <h2 className="text-[22px] sm:text-[25px] font-bold tracking-[-0.025em] leading-[1.38] text-[#111111]">
-              01 · 기업의 객관성 부담을 넘어, 소비자가 굳이 KREAM에 들어와 살 이유
+              01 · 기업의 객관성 부담을 넘어 — 소비자가 &lsquo;의식적으로&rsquo; KREAM을 찾고 구매하게 만드는 힘
             </h2>
             <div className="mt-5 space-y-5 text-[17px] sm:text-[19px] leading-[1.85] text-[#262626]">
               <p>
-                플랫폼 차원에서 기기 성능을 분석해 제공하는 일은 측정 객관성이나 입점 브랜드 관계 면에서 부담스러울 수 있습니다. 특정 모델에 임의의 점수를 매기거나 리뷰어의 주관적 표현으로 순위를 세우는 순간, 브랜드와 소비자 모두에게 공정성 논란이 생기기 때문입니다.
+                기업과 플랫폼 입장에서 기기의 실성능과 체감 정보를 직접 제공하는 일은 측정 객관성이나 입점 브랜드와의 관계 면에서 분명 부담스러울 수 있습니다. 특정 모델에 임의의 점수를 매기거나 주관적 표현으로 순위를 세우는 순간, 브랜드와 소비자 모두에게 공정성 논란이 생기기 때문입니다.
               </p>
               <p>
-                하지만 임의의 점수로 브랜드 우열을 줄 세우지 않으면서도 표준화된 객관적 체감 환경을 상품란 안에서 제공하는 일은 전혀 다른 차원의 가치를 만듭니다. 검수 거래 특성상 단순 변심 반품이나 시착 후 교환이 불가능한 구조에서는, 결제 직전의 불확실성을 상품란 안에서 직접 해소해 주는 경험이야말로 소비자가 타 오픈마켓 대신 KREAM에 머무르고 구매를 확정하게 만드는 핵심 이유가 됩니다.
+                그럼에도 브랜드 우열을 점수로 줄 세우지 않는{' '}
+                <strong className="font-bold text-[#111111]">
+                  표준화된 중립적 실체감 서비스를 상품란 안에서 제공해야만 소비자들이 단순 가격 비교를 넘어 의식적으로 KREAM을 찾아 들어오게 됩니다.
+                </strong>{' '}
+                검수 거래 특성상 단순 변심 반품이나 시착 후 교환이 불가능한 구조에서, 외부 리뷰 채널로 빠져나가던 소비자를 상품란 안에 단단히 붙잡아 두는 경험이야말로{' '}
+                <strong className="font-bold text-[#111111]">
+                  구매 확신과 실제 판매 전환을 이끌어 내는 핵심 동력
+                </strong>
+                입니다.
               </p>
               <p>
-                제조사가 내세우는 &ldquo;-42dB 노이즈캔슬링&rdquo;이나 출력 와트 같은 스펙 표를 나열하는 대신, 동일한 현장 소음과 룸 환경에서 녹음된 실제 사운드 변화를 그대로 들려줌으로써 판단의 주체를 소비자의 귀로 되돌려 줍니다.
+                제조사가 내세우는 &ldquo;-42dB 노이즈캔슬링&rdquo;이나 출력 와트 같은 스펙 표를 나열하는 대신, 동일한 현장 소음과 룸 환경에서 녹음된 실제 사운드 변화를 있는 그대로 들려줌으로써 판단의 주체를 소비자의 귀로 되돌려 줍니다.
               </p>
             </div>
           </section>

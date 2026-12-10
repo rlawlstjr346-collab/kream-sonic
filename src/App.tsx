@@ -27,6 +27,11 @@ export function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+  }, [route.pathname]);
+
   const navigate = useCallback((pathname: string, skuId: SkuId) => {
     const nextUrl =
       pathname === '/' && skuId === DEFAULT_SKU_ID
