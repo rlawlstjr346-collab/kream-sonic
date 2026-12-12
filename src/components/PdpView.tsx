@@ -1,5 +1,6 @@
 import { formatKrw } from '../data/catalog';
 import type { SkuItem } from '../types/sonic';
+import { FreqDeckSection } from '../freq/FreqDeckSection';
 import { BinauralVideoSection } from './BinauralVideoSection';
 import { IconArrowUpRight } from './Icons';
 
@@ -97,6 +98,11 @@ export function PdpView({ sku }: PdpViewProps) {
       >
         <div className="max-w-[760px]">
           <BinauralVideoSection sku={sku} />
+        </div>
+
+        {/* AutoEq ±10 dB frequency-response deck, directly under the field recording */}
+        <div className="max-w-[760px]">
+          <FreqDeckSection sku={sku} />
         </div>
       </div>
     </main>

@@ -153,6 +153,22 @@ export function PlanningNoteView({ onSelectCategorySku }: PlanningNoteViewProps)
                 </figcaption>
               </figure>
             </div>
+
+            <div
+              data-note-dual-verification
+              className="mt-9 sm:mt-10 space-y-5 text-[17px] sm:text-[19px] leading-[1.85] text-[#262626]"
+            >
+              <p>
+                현장 수음 위에는 오피셜 객관 지표를 한 겹 더 쌓았습니다. 상품란의 영상 바로 아래에서 공인 이어 시뮬레이터(GRAS 43AG·Brüel &amp; Kjær 5128)로 측정해 AutoEq에 공개된 주파수 응답을 스튜디오 중립 0 dB 기준선 위에 ±10 dB 그래프로 겹쳐 보여 주고, 같은 실녹음 루프를 기기별 실측 필터로 바꿔 가며 들려줍니다. 영상이 &lsquo;어떤 환경에서 어떻게 들리는가&rsquo;를 전한다면, 그래프는 &lsquo;왜 그렇게 들리는가&rsquo;를 숫자로 설명합니다. 점수나 순위 없이 기준선 대비 편차만 보여 주기 때문에 앞서 말한 중립 원칙과도 그대로 맞닿아 있습니다.
+              </p>
+              <p>
+                즉 KREAM 상품란은{' '}
+                <strong className="font-bold text-[#111111]">
+                  오피셜 객관 지표(공인 이어 시뮬레이터 실측 ±10 dB 주파수 데이터)와 기업 체감 수음(현장 차음·공간 수음)이 서로를 검증하는 이중 구조
+                </strong>
+                를 갖추게 됩니다. 이 구조는 향후 검수센터에서 이어 시뮬레이터 계측과 누음·통화 표준 수음까지 직접 수행하는 단계로 이어져, 외부 리뷰에 기대지 않고도 소비자가 의식적으로 KREAM의 기준을 먼저 찾게 만드는 근거가 됩니다.
+              </p>
+            </div>
           </section>
 
           {/* 03 */}
