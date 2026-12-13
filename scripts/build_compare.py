@@ -31,13 +31,31 @@ DEVICES = {
     "airpodspro2": ("Apple AirPods Pro 2", "earphone", IN + "Apple AirPods Pro2.csv"),
     "qcultraeb": ("Bose QuietComfort Ultra Earbuds", "earphone", IN + "Bose QuietComfort Ultra Earbuds.csv"),
     "buds2pro": ("Samsung Galaxy Buds2 Pro", "earphone", IN + "Samsung Galaxy Buds2 Pro.csv"),
+    # KREAM headphone picker catalog (only models measured on the same 5128 rig).
+    "ultwear": ("Sony ULT WEAR", "headphone", OVER + "Sony ULT WEAR.csv"),
+    "ch720n": ("Sony WH-CH720N", "headphone", OVER + "Sony WH-CH720N.csv"),
+    "boseqc": ("Bose QuietComfort Headphones", "headphone", OVER + "Bose QuietComfort.csv"),
+    "momentum4": ("Sennheiser Momentum 4 Wireless", "headphone", OVER + "Sennheiser Momentum 4 Wireless.csv"),
+    "accentum": ("Sennheiser ACCENTUM Wireless", "headphone", OVER + "Sennheiser ACCENTUM.csv"),
+    "px7s2": ("Bowers & Wilkins Px7 S2", "headphone", OVER + "Bowers & Wilkins Px7 S2.csv"),
+    "px8": ("Bowers & Wilkins Px8", "headphone", OVER + "Bowers & Wilkins Px8.csv"),
+    "studiopro": ("Beats Studio Pro", "headphone", OVER + "Beats Studio Pro.csv"),
+    "solo4": ("Beats Solo 4", "headphone", OVER + "Beats Solo 4.csv"),
+    "live770nc": ("JBL Live 770NC", "headphone", OVER + "JBL Live 770NC.csv"),
+    "buds3pro": ("Samsung Galaxy Buds3 Pro", "earphone", IN + "Samsung Galaxy Buds3 Pro.csv"),
 }
 
+# (id, everyday label, engineering term, lo, hi)
 BANDS = [
-    ("sub", "극저음", 20, 60), ("bass", "중저음", 60, 250), ("mid", "보컬 중음", 250, 2000),
-    ("presence", "현장감", 2000, 5000), ("sibilance", "치찰음", 5000, 10000), ("air", "공기감", 10000, 20000),
+    ("sub", "깊은 베이스", "극저음", 20, 60), ("bass", "비트 타격감", "중저음", 60, 250),
+    ("mid", "보컬·악기 두께", "중음", 250, 2000), ("presence", "목소리 선명도", "중고음", 2000, 4000),
+    ("sibilance", "귀 찌르는 자극감", "치찰음", 4000, 8000), ("air", "탁 트인 개방감", "초고음", 8000, 20000),
 ]
-ZONES = [("bass", "저음", "Bass", 20, 250), ("mid", "중음", "Mid", 250, 4000), ("treble", "고음", "Treble", 4000, 20000)]
+ZONES = [
+    ("bass", "저음", "베이스 · 드럼 타격감", "Bass", 20, 250),
+    ("mid", "중음", "가수 목소리 · 악기 선명도", "Mid", 250, 4000),
+    ("treble", "고음", "심벌즈 · 시원한 공간감", "Treble", 4000, 20000),
+]
 ANCHOR = (500.0, 1000.0)
 N_DENSE = 2048
 N_DISPLAY = 160
@@ -104,8 +122,8 @@ def main() -> None:
             "name": name,
             "category": cat,
             "db": [round(x, 2) for x in shown],
-            "bands": {b: mean_between(DENSE, dev, lo, hi) for b, _, lo, hi in BANDS},
-            "zones": {z: mean_between(DENSE, dev, lo, hi) for z, _, _, lo, hi in ZONES},
+            "bands": {b: mean_between(DENSE, dev, lo, hi) for b, _, _, lo, hi in BANDS},
+            "zones": {z: mean_between(DENSE, dev, lo, hi) for z, _, _, _, lo, hi in ZONES},
         }
         print(f"  {did:12s} bands={devices[did]['bands']}")
     data = {
@@ -115,8 +133,8 @@ def main() -> None:
         "anchorHz": list(ANCHOR),
         "smoothing": "1/6 옥타브",
         "freqs": [round(x, 2) for x in DISPLAY],
-        "bands": [{"id": b, "label": l, "lo": lo, "hi": hi} for b, l, lo, hi in BANDS],
-        "zones": [{"id": z, "label": l, "en": e, "lo": lo, "hi": hi} for z, l, e, lo, hi in ZONES],
+        "bands": [{"id": b, "label": l, "tech": t, "lo": lo, "hi": hi} for b, l, t, lo, hi in BANDS],
+        "zones": [{"id": z, "label": l, "desc": d, "en": e, "lo": lo, "hi": hi} for z, l, d, e, lo, hi in ZONES],
         "devices": devices,
     }
     out = ROOT / "src/compare/measurements.ts"

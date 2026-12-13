@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
 export const ANCHORS = [
-  { id: 'sec-spec', label: '핵심 제원 · 궁합' },
-  { id: 'sec-acoustic', label: '실측 음향 · 차음 분석' },
-  { id: 'sec-compare', label: '경쟁 매물 1:1 비교' },
+  { id: 'sec-spec', label: '핵심 요약' },
+  { id: 'sec-acoustic', label: '실측 음색 · 기기 비교' },
   { id: 'sec-field', label: '실환경 수음 체감' },
 ] as const;
 

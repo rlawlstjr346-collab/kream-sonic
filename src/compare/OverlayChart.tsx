@@ -66,7 +66,7 @@ export function OverlayChart({ cur, curShort, rival, rivalShort }: Props) {
           preserveAspectRatio="none"
           className="cx-chart-svg"
           role="img"
-          aria-label={`${curShort}(실선)와 ${rivalShort}(점선)의 주파수 응답, 스튜디오 중립 0 dB 기준 ±10 dB`}
+          aria-label={`${curShort}(실선)와 ${rivalShort}(점선)의 주파수 응답, 원음 기준 0 dB 대비 ±10 dB`}
         >
           {data.zones.slice(1).map((z) => (
             <line key={z.id} x1={xOfFreq(z.lo)} x2={xOfFreq(z.lo)} y1={2} y2={yOfDb(-CLAMP_DB)} className="cx-zone-line" />
@@ -83,7 +83,7 @@ export function OverlayChart({ cur, curShort, rival, rivalShort }: Props) {
           {data.zones.map((z) => (
             <span key={z.id} className="cx-zone-label" style={{ left: px((xOfFreq(z.lo) + xOfFreq(z.hi)) / 2), top: py(16) }}>
               {z.label}
-              <span className="cx-zone-en"> · {z.en.toUpperCase()}</span>
+              <span className="cx-zone-desc"> ({z.desc})</span>
             </span>
           ))}
           {LINES.map((v) => (
@@ -92,7 +92,7 @@ export function OverlayChart({ cur, curShort, rival, rivalShort }: Props) {
             </span>
           ))}
           <span className="cx-target-label" style={{ top: py(ZERO_Y) }}>
-            스튜디오 중립 타깃
+            원음 기준
           </span>
           {FREQ_TICKS.map((f, i) => (
             <span
@@ -121,7 +121,7 @@ export function OverlayChart({ cur, curShort, rival, rivalShort }: Props) {
           role="status"
         >
           <p className="cx-tip-hz">
-            {formatHz(hover.f)} <span>{zone.label} · {zone.en}</span>
+            {formatHz(hover.f)} <span>{zone.label} · {zone.desc}</span>
           </p>
           <dl>
             <div>
