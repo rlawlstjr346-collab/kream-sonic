@@ -59,8 +59,7 @@ export function PdpView({ sku }: PdpViewProps) {
 
           {/* 4 Basic Metadata Items */}
           <dl
-            className="mt-8 grid grid-cols-2 gap-y-5 gap-x-6 pt-6 border-t"
-            style={{ borderColor: 'rgba(0, 0, 0, 0.06)' }}
+            className="mt-8 grid grid-cols-2 gap-y-5 gap-x-6 pt-6 border-t border-[#EBEBEB]"
           >
             <div>
               <dt className="text-[12px] text-[#666666]">모델번호</dt>
@@ -90,20 +89,10 @@ export function PdpView({ sku }: PdpViewProps) {
         </aside>
       </div>
 
-      {/* 1px Structural Divider -> Detail Area (YouTube Binaural Sound Test) */}
-      <div
-        id="section-detail"
-        className="mt-14 pt-12 border-t"
-        style={{ borderColor: 'rgba(0, 0, 0, 0.06)' }}
-      >
-        <div className="max-w-[760px]">
-          <BinauralVideoSection sku={sku} />
-        </div>
-
-        {/* AutoEq ±10 dB frequency-response deck, directly under the field recording */}
-        <div className="max-w-[760px]">
-          <FreqDeckSection sku={sku} />
-        </div>
+      {/* 01 field recording -> 02 measured analysis, spanning the exact hero width */}
+      <div id="section-detail" className="mt-14 border-t border-[#EBEBEB] pt-12">
+        <BinauralVideoSection sku={sku} />
+        <FreqDeckSection sku={sku} />
       </div>
     </main>
   );

@@ -1,26 +1,23 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SkuItem } from '../types/sonic';
 import { IconArrowUpRight } from '../components/Icons';
+import { SectionHeader } from '../components/SectionHeader';
 import { formatDb } from './curve';
-import { LOOPS, SKU_FOCUS, STANMORE_SPEC, bands, data, focusIndex, receivers, type LoopId } from './data';
+import { LOOPS, SKU_FOCUS, STANMORE_SPEC, bands, data, dbTone, focusIndex, receivers, toneSummary, type LoopId } from './data';
 import { FreqEngine } from './engine';
 import { FreqGraph, RangeOnlyGraph } from './FreqGraph';
-import { HeadphoneGlyph, Silhouette } from './Silhouettes';
+import { Silhouette } from './Silhouettes';
 import { TILE_COUNT, TILE_SEC, TOTAL_SEC, jumpPosition } from './timeline';
 import type { DeckId, FreqDeck } from './types';
 import './freq.css';
 
-/** Tile pitch in stage units: 6 tiles + 5 gaps span the 960-unit graph width. */
+/** Tile pitch in 960-unit track space: 6 tiles + 5 gaps span the track width. */
 const TILE_GAP = 8;
 const TILE_W = (960 - TILE_GAP * (TILE_COUNT - 1)) / TILE_COUNT;
 const TILE_PITCH = TILE_W + TILE_GAP;
+const pct = (u: number) => `${((u / 960) * 100).toFixed(4)}%`;
 
-const HAIRLINE: CSSProperties = { borderColor: 'rgba(0, 0, 0, 0.06)' };
-
-const COPY = {
-  headphone: { title: ['How other', 'headphones sound'], listen: 'Headphones on' },
-  earphone: { title: ['How other', 'earbuds sound'], listen: 'Earbuds on' },
-} as const;
+const HINT = '이어폰·헤드폰 착용 권장 · 스튜디오 중립 0 dB 기준 실측 비교';
 
 /** Pause the YouTube field recording above (embed is built with enablejsapi=1). */
 const pauseFieldVideo = () => {
@@ -36,20 +33,11 @@ export function FreqDeckSection({ sku }: { sku: SkuItem }) {
   const focus = SKU_FOCUS[sku.id];
   return (
     <section
-      aria-label="주파수 응답 실측 비교"
+      aria-label="주파수 응답 실측 분석"
       data-testid="freq-deck-section"
       data-deck={focus?.deck ?? 'speaker'}
-      className="mt-14 pt-12 border-t"
-      style={HAIRLINE}
+      className="mt-16 border-t border-[#EBEBEB] pt-12"
     >
-      <h2 className="text-[20px] font-bold tracking-[-0.025em] text-[#222222]">
-        {focus ? '공인 이어 시뮬레이터 실측 · ±10 dB 주파수 응답 비교' : '공간 청취 제원 · 주파수 재생 대역'}
-      </h2>
-      <p className="mt-2 text-[14.5px] leading-[1.6] text-[#595959]">
-        {focus
-          ? `AutoEq에 공개된 이어 시뮬레이터 실측값을 스튜디오 중립 0 dB 기준선 위에 겹쳐 보여 줍니다. 헤드폰이나 이어폰을 착용하고 재생하면 같은 밴드 실녹음 루프가 끊기지 않고 이어지는 동안 ${TILE_SEC.toFixed(1)}초마다 다음 기기의 음색으로 넘어갑니다.`
-          : '블루투스 스피커는 공개 라이선스로 배포된 무향실 실측 곡선이 없어, 같은 ±10 dB 틀 위에 제조사 공식 재생 대역과 물리 제원만 표시합니다. 실제 방 안의 울림은 위 룸 스테레오 실수음 영상으로 확인할 수 있습니다.'}
-      </p>
       {focus ? <Deck key={focus.deck} deckId={focus.deck} focusId={focus.deviceId} /> : <SpeakerMode />}
     </section>
   );
@@ -97,7 +85,7 @@ function Deck({ deckId, focusId }: { deckId: DeckId; focusId: string }) {
         const t = e.sync();
         setTile((prev) => (prev === t ? prev : t));
         const x = (e.position / TILE_SEC) * TILE_PITCH;
-        if (playheadRef.current) playheadRef.current.style.transform = `translate3d(calc(var(--s) * ${x.toFixed(2)}), 0, 0)`;
+        if (playheadRef.current) playheadRef.current.style.transform = `translate3d(calc(100cqw * ${(x / 960).toFixed(5)}), 0, 0)`;
         const target = reduce ? 0 : e.lowEnergy();
         aura += (target - aura) * (target > aura ? 0.5 : 0.12);
         rootRef.current?.style.setProperty('--aura', aura.toFixed(3));
@@ -161,54 +149,104 @@ function Deck({ deckId, focusId }: { deckId: DeckId; focusId: string }) {
   }, [pause]);
 
   const device = devices[tile];
-  const copy = COPY[deckId];
+
+  const controls = (
+    <div className="fq-controls">
+      <div className="fq-seg" role="radiogroup" aria-label="음원">
+        <span className="fq-ctl-label">음원</span>
+        {LOOPS.map((l) => (
+          <button
+            key={l.id}
+            type="button"
+            role="radio"
+            aria-checked={loop === l.id}
+            className="fq-seg-btn"
+            onClick={() => {
+              engineRef.current?.setLoop(l.id);
+              setLoop(l.id);
+            }}
+          >
+            {l.label}
+          </button>
+        ))}
+      </div>
+      <label className="fq-select-wrap">
+        <span className="fq-ctl-label">내 리시버 역보정</span>
+        <select
+          className="fq-select"
+          value={receiver}
+          onChange={(ev) => {
+            const i = Number(ev.target.value);
+            engineRef.current?.setReceiver(i);
+            setReceiver(i);
+          }}
+        >
+          {receivers.map((r, i) => (
+            <option key={r.id} value={i}>
+              {r.id === 'none' ? '보정 없음' : r.name}
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
 
   return (
     <>
-      <div className="fq-card mt-5" data-testid="freq-deck">
-        <div className="fq-stage" ref={rootRef}>
-          <div className="fq-aura" aria-hidden="true" />
-          <div className="fq-title-bar" aria-hidden="true" />
-          <p className="fq-title" aria-hidden="true">
-            <span>{copy.title[0]}</span>
-            <span className="fq-title-2">{copy.title[1]}</span>
-          </p>
-          <div className="fq-halftone" aria-hidden="true" />
-          <Silhouette id={glyphId(deckId, device.id)} className="fq-hero" />
-          <p className="fq-device-name" aria-live="polite" data-testid="freq-device-name">
-            {device.name}
-          </p>
+      <SectionHeader
+        index="02"
+        label="OFFICIAL ACOUSTIC MEASUREMENT"
+        title="공인 이어 시뮬레이터 실측 · ±10 dB 주파수 분석"
+        description={`AutoEq에 공개된 이어 시뮬레이터 실측값을 스튜디오 중립 0 dB 기준선 위에 겹쳐 보여 줍니다. 재생하면 같은 실녹음 루프가 끊김 없이 이어지는 동안 ${TILE_SEC.toFixed(1)}초마다 다음 기기의 음색으로 넘어갑니다.`}
+        aside={controls}
+      />
 
-          <FreqGraph db={device.db} deviceName={device.name} targetLabel={deck.target} bandAvg={device.bands} />
-
-          <div
-            className="fq-tiles"
-            role="group"
-            aria-label="비교 기기"
-            onKeyDown={(ev) => {
-              if (ev.key === 'ArrowRight') jump((tile + 1) % TILE_COUNT);
-              else if (ev.key === 'ArrowLeft') jump((tile + TILE_COUNT - 1) % TILE_COUNT);
-            }}
-          >
-            {devices.map((d, i) => (
-              <button
-                key={d.id}
-                type="button"
-                className="fq-tile"
-                style={{ left: `calc(var(--s) * ${(i * TILE_PITCH).toFixed(2)})`, width: `calc(var(--s) * ${TILE_W.toFixed(2)})` }}
-                data-active={i === tile}
-                data-device={d.id}
-                aria-pressed={i === tile}
-                aria-label={`${d.name} 듣기`}
-                onClick={() => jump(i)}
-              >
-                <Silhouette id={glyphId(deckId, d.id)} className="fq-tile-icon" />
-                <span className="fq-tile-label">{d.label}</span>
-              </button>
-            ))}
-            <div ref={playheadRef} className="fq-playhead" aria-hidden="true" />
+      <div className="fq-stage mt-6" data-testid="freq-deck" ref={rootRef}>
+        <div className="fq-stage-top">
+          <div className="fq-device">
+            <div className="fq-hero-wrap">
+              <div className="fq-aura" aria-hidden="true" />
+              <Silhouette id={glyphId(deckId, device.id)} className="fq-hero" />
+            </div>
+            <div className="fq-device-copy">
+              <p className="fq-device-name" aria-live="polite" data-testid="freq-device-name">
+                {device.name}
+              </p>
+              <p className="fq-device-tone">{device.id === 'reference' ? '스튜디오 중립 0 dB 기준 곡선' : toneSummary(device.bands)}</p>
+            </div>
           </div>
+          <FreqGraph db={device.db} deviceName={device.name} targetLabel={deck.target} bandAvg={device.bands} />
+        </div>
 
+        <div
+          className="fq-tiles"
+          role="group"
+          aria-label="비교 기기"
+          onKeyDown={(ev) => {
+            if (ev.key === 'ArrowRight') jump((tile + 1) % TILE_COUNT);
+            else if (ev.key === 'ArrowLeft') jump((tile + TILE_COUNT - 1) % TILE_COUNT);
+          }}
+        >
+          {devices.map((d, i) => (
+            <button
+              key={d.id}
+              type="button"
+              className="fq-tile"
+              style={{ left: pct(i * TILE_PITCH), width: pct(TILE_W) }}
+              data-active={i === tile}
+              data-device={d.id}
+              aria-pressed={i === tile}
+              aria-label={`${d.name} 듣기`}
+              onClick={() => jump(i)}
+            >
+              <Silhouette id={glyphId(deckId, d.id)} className="fq-tile-icon" />
+              <span className="fq-tile-label">{d.label}</span>
+            </button>
+          ))}
+          <div ref={playheadRef} className="fq-playhead" aria-hidden="true" />
+        </div>
+
+        <div className="fq-stage-foot">
           <button
             type="button"
             className="fq-listen"
@@ -217,51 +255,16 @@ function Deck({ deckId, focusId }: { deckId: DeckId; focusId: string }) {
             aria-label={playing ? '비교 재생 일시정지' : '비교 재생'}
             data-testid="freq-listen"
           >
-            <span className="fq-listen-main">
-              <HeadphoneGlyph className="fq-listen-icon" />
-              {copy.listen}
-            </span>
-            <span className="fq-listen-sub">{playing ? 'Playing · tap to pause' : 'Simulated from measurements'}</span>
+            <svg viewBox="0 0 16 16" className="fq-listen-icon" aria-hidden="true">
+              {playing ? (
+                <path d="M4.5 3h2.4v10H4.5zM9.1 3h2.4v10H9.1z" fill="currentColor" />
+              ) : (
+                <path d="M5 2.8v10.4L13.2 8z" fill="currentColor" />
+              )}
+            </svg>
+            {playing ? '일시정지' : '비교 재생'}
           </button>
-        </div>
-
-        <div className="fq-controls">
-          <div className="fq-seg" role="radiogroup" aria-label="음원">
-            <span className="fq-ctl-label">음원</span>
-            {LOOPS.map((l) => (
-              <button
-                key={l.id}
-                type="button"
-                role="radio"
-                aria-checked={loop === l.id}
-                className="fq-seg-btn"
-                onClick={() => {
-                  engineRef.current?.setLoop(l.id);
-                  setLoop(l.id);
-                }}
-              >
-                {l.label}
-              </button>
-            ))}
-          </div>
-          <label className="fq-select-wrap">
-            <span className="fq-ctl-label">내 리시버 역보정</span>
-            <select
-              className="fq-select"
-              value={receiver}
-              onChange={(ev) => {
-                const i = Number(ev.target.value);
-                engineRef.current?.setReceiver(i);
-                setReceiver(i);
-              }}
-            >
-              {receivers.map((r, i) => (
-                <option key={r.id} value={i}>
-                  {r.id === 'none' ? '보정 없음' : r.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <p className="fq-hint">{HINT}</p>
           <p className="fq-time font-mono-tech" aria-hidden="true">
             {TILE_COUNT} × {TILE_SEC.toFixed(2)} s = {TOTAL_SEC.toFixed(1)} s
           </p>
@@ -274,12 +277,12 @@ function Deck({ deckId, focusId }: { deckId: DeckId; focusId: string }) {
 }
 
 function Report({ deck }: { deck: FreqDeck }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(false);
   const real = deck.devices.filter((d) => d.id !== 'reference');
   return (
     <div className="fq-report mt-4" data-testid="freq-report">
       <button type="button" className="fq-report-head" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span>전문가 계측 리포트</span>
+        <span>측정 조건 · 상세 제원</span>
         <svg viewBox="0 0 20 20" className="fq-chevron" aria-hidden="true">
           <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -329,7 +332,7 @@ function Report({ deck }: { deck: FreqDeck }) {
                     {bands.map((b) => {
                       const v = d.bands[b.id];
                       return (
-                        <td key={b.id} data-sign={v > 0.5 ? 'up' : v < -0.5 ? 'down' : 'flat'}>
+                        <td key={b.id} data-tone={dbTone(v)}>
                           {formatDb(v).replace(' dB', '')}
                         </td>
                       );
@@ -366,17 +369,27 @@ function SpeakerMode() {
   const [lo, hi] = STANMORE_SPEC.rangeHz;
   return (
     <>
-      <div className="fq-card mt-5" data-testid="freq-speaker">
-        <div className="fq-stage fq-stage-speaker">
-          <div className="fq-title-bar" aria-hidden="true" />
-          <p className="fq-title" aria-hidden="true">
-            <span>Room listening</span>
-            <span className="fq-title-2">spec mode</span>
-          </p>
-          <div className="fq-halftone" aria-hidden="true" />
-          <Silhouette id="stanmore" className="fq-hero" />
-          <p className="fq-device-name">{STANMORE_SPEC.name}</p>
+      <SectionHeader
+        index="02"
+        label="OFFICIAL ACOUSTIC MEASUREMENT"
+        title="공간 청취 제원 · 주파수 재생 대역"
+        description="블루투스 스피커는 공개 라이선스로 배포된 무향실 실측 곡선이 없어, 같은 ±10 dB 틀 위에 제조사 공식 재생 대역과 물리 제원만 표시합니다. 실제 방 안의 울림은 위 룸 스테레오 실수음 영상으로 확인할 수 있습니다."
+      />
+      <div className="fq-stage mt-6" data-testid="freq-speaker">
+        <div className="fq-stage-top">
+          <div className="fq-device">
+            <div className="fq-hero-wrap">
+              <Silhouette id="stanmore" className="fq-hero" />
+            </div>
+            <div className="fq-device-copy">
+              <p className="fq-device-name">{STANMORE_SPEC.name}</p>
+              <p className="fq-device-tone">공식 재생 대역 {lo} Hz – {hi / 1000} kHz</p>
+            </div>
+          </div>
           <RangeOnlyGraph rangeHz={STANMORE_SPEC.rangeHz} label={`공식 재생 대역 ${lo} Hz – ${hi / 1000} kHz`} />
+        </div>
+        <div className="fq-stage-foot">
+          <p className="fq-hint">제조사 공식 제원 기준 · 스튜디오 중립 0 dB 틀 위 재생 대역 표기</p>
         </div>
       </div>
       <div className="fq-report mt-4" data-testid="freq-report">

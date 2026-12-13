@@ -38,10 +38,9 @@ interface Props {
   bandAvg: Record<BandId, number>;
 }
 
-/** ±10 dB response plot: 5 horizontal guides, translucent area + spline that morphs in 167 ms. */
+/** ±10 dB response plot: 5 horizontal guides, neutral grey area + charcoal spline that morphs in 167 ms. */
 export function FreqGraph({ db, deviceName, targetLabel, bandAvg }: Props) {
   const lineRef = useRef<SVGPathElement>(null);
-  const glowRef = useRef<SVGPathElement>(null);
   const areaRef = useRef<SVGPathElement>(null);
   const shown = useRef<number[]>(db);
   const [hover, setHover] = useState<{ x: number; f: number; v: number } | null>(null);
@@ -54,7 +53,6 @@ export function FreqGraph({ db, deviceName, targetLabel, bandAvg }: Props) {
     const draw = (series: number[]) => {
       const d = splinePath(series);
       lineRef.current?.setAttribute('d', d);
-      glowRef.current?.setAttribute('d', d);
       areaRef.current?.setAttribute('d', areaPath(series));
     };
     const step = (now: number) => {
@@ -88,14 +86,8 @@ export function FreqGraph({ db, deviceName, targetLabel, bandAvg }: Props) {
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
       >
-        <defs>
-          <filter id="fq-curve-glow" x="-5%" y="-30%" width="110%" height="160%">
-            <feGaussianBlur stdDeviation="7" />
-          </filter>
-        </defs>
         <Guides />
         <path ref={areaRef} d={areaPath(db)} className="fq-curve-area" />
-        <path ref={glowRef} d={initial} className="fq-curve-glow" filter="url(#fq-curve-glow)" />
         <path ref={lineRef} d={initial} className="fq-curve-line" />
         {hover && (
           <g className="fq-crosshair" pointerEvents="none">

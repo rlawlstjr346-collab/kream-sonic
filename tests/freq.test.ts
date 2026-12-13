@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SKUS } from '../src/data/catalog';
 import { GRAPH, ZERO_Y, dbAtFreq, formatDb, formatHz, freqOfX, morphEase, splinePath, yOfDb } from '../src/freq/curve';
-import { LOOPS, SKU_FOCUS, STANMORE_SPEC, bandOf, data, focusIndex, receivers } from '../src/freq/data';
+import { LOOPS, SKU_FOCUS, STANMORE_SPEC, bandOf, data, dbTone, focusIndex, receivers, toneSummary } from '../src/freq/data';
 import { TILE_SEC, TOTAL_SEC, equalPower, fadeCurve, jumpPosition, tileAt } from '../src/freq/timeline';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -172,5 +172,31 @@ describe('concept note copy', () => {
     expect(src).toContain('검수센터');
     expect(src.match(/data-note-section="0\d"/g)).toHaveLength(4);
     expect(src).not.toContain('굳이');
+  });
+});
+
+describe('monotone remaster helpers', () => {
+  it('summarises tone only from measured band averages', () => {
+    const xm5 = data.decks.headphone.devices.find((d) => d.id === 'wh1000xm5')!;
+    const summary = toneSummary(xm5.bands);
+    expect(summary.startsWith(`극저음 ${formatDb(xm5.bands.sub)} 강조`)).toBe(true); // largest |Δ| first
+    expect(summary.split(' · ').length).toBeLessThanOrEqual(2);
+    const flat = { sub: 0.4, bass: -1.2, mid: 0, presence: 1.1, sibilance: -0.3, air: 0.9 };
+    expect(toneSummary(flat)).toContain('±1.5 dB 이내');
+  });
+
+  it('grades band cells without signal colours', () => {
+    expect(dbTone(3)).toBe('strong');
+    expect(dbTone(2.9)).toBe('base');
+    expect(dbTone(0)).toBe('base');
+    expect(dbTone(-0.6)).toBe('neg');
+  });
+
+  it('ships no blue skin or English deck copy in the freq UI', () => {
+    const css = fs.readFileSync(path.join(ROOT, 'src/freq/freq.css'), 'utf8');
+    const deck = fs.readFileSync(path.join(ROOT, 'src/freq/FreqDeckSection.tsx'), 'utf8');
+    expect(css).not.toMatch(/linear-gradient|#0070e8|#0a74e8|#c6e2fa/i);
+    expect(deck).not.toMatch(/How other|Headphones on|Simulated from measurements/);
+    expect(deck).toContain('useState(false)');
   });
 });

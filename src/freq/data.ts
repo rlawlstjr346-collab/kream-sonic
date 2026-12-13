@@ -1,4 +1,5 @@
 import type { SkuId } from '../types/sonic';
+import { formatDb } from './curve';
 import { MEASUREMENTS } from './measurements';
 import type { BandId, DeckId, FreqBand } from './types';
 
@@ -49,3 +50,20 @@ export const STANMORE_SPEC = {
   ] as const,
   sourceUrl: 'https://www.marshall.com/us/en/product/stanmore-iii?pid=1006015',
 };
+
+/**
+ * One-line tonal summary derived only from the measured band averages:
+ * the two largest deviations from the studio-neutral 0 dB line (|Δ| ≥ 1.5 dB).
+ */
+export function toneSummary(bandAvg: Record<BandId, number>): string {
+  const top = bands
+    .map((b) => ({ label: b.label, v: bandAvg[b.id] }))
+    .filter((x) => Math.abs(x.v) >= 1.5)
+    .sort((a, b) => Math.abs(b.v) - Math.abs(a.v))
+    .slice(0, 2);
+  if (top.length === 0) return '6개 대역 모두 ±1.5 dB 이내 · 스튜디오 중립에 가까운 응답';
+  return top.map((x) => `${x.label} ${formatDb(x.v)} ${x.v > 0 ? '강조' : '억제'}`).join(' · ');
+}
+
+/** Monotone emphasis grade for a band-average cell: ≥ +3 dB strong, negative muted, otherwise base. */
+export const dbTone = (v: number): 'strong' | 'neg' | 'base' => (v >= 3 ? 'strong' : v <= -0.05 ? 'neg' : 'base');
