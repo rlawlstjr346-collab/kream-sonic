@@ -4,6 +4,34 @@ import { OverlayChart } from './OverlayChart';
 import { SPECS } from './specs';
 import type { SpeakerSpec } from './types';
 
+interface PickerProps {
+  ids: string[];
+  value: string;
+  onChange: (id: string) => void;
+}
+
+/** Competitor pills (radio group). */
+export function RivalPicker({ ids, value, onChange }: PickerProps) {
+  return (
+    <div className="cx-picker" role="radiogroup" aria-label="비교 매물 선택">
+      <span className="cx-picker-label">비교 매물</span>
+      {ids.map((id) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={value === id}
+          data-rival={id}
+          className="cx-pill"
+          onClick={() => onChange(id)}
+        >
+          {SPECS[id].short}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const BAR_RANGE = 12;
 
 function BandBars({ curId, rivalId }: { curId: string; rivalId: string }) {
@@ -21,7 +49,7 @@ function BandBars({ curId, rivalId }: { curId: string; rivalId: string }) {
             <div className="cx-bar-label">
               <span>{b.label}</span>
               <small>
-                {b.tech} {formatHz(b.lo)}–{formatHz(b.hi)}
+                {formatHz(b.lo)}–{formatHz(b.hi)}
               </small>
             </div>
             <div className="cx-bar-track" aria-hidden="true">
@@ -47,31 +75,20 @@ export function AcousticPersonal({ curId, rivalId }: { curId: string; rivalId: s
   const rivalShort = SPECS[rivalId].short;
   return (
     <div className="cx-acoustic">
-      <p className="cx-howto" data-testid="chart-howto">
-        <b>그래프 읽는 법</b>
-        <span>0 dB 실선 = 원음 기준 · 선이 위로 올라갈수록 소리가 풍성하고, 아래로 내려갈수록 자극 없이 부드러움</span>
-      </p>
       <div className="cx-legend" aria-hidden="true">
         <span><i className="cx-key cx-key-cur" />{curShort} · 현재 매물</span>
-        <span><i className="cx-key cx-key-rival" />{rivalShort} · 비교 대상</span>
-        <span><i className="cx-key cx-key-target" />원음 기준 0 dB</span>
+        <span><i className="cx-key cx-key-rival" />{rivalShort} · 비교 매물</span>
+        <span><i className="cx-key cx-key-target" />스튜디오 중립 0 dB</span>
       </div>
       <OverlayChart cur={cur} curShort={curShort} rival={rival} rivalShort={rivalShort} />
-      <ul className="cx-zone-key" aria-label="구간 안내">
-        {data.zones.map((z) => (
-          <li key={z.id}>
-            <b>{z.label}</b> {z.desc}
-          </li>
-        ))}
-      </ul>
 
       <div className="cx-acoustic-foot">
         <div>
-          <p className="cx-micro">6대 대역 원음 대비 (dB) · 진한 막대 {curShort} / 옅은 막대 {rivalShort}</p>
+          <p className="cx-micro">6대 대역 평균 편차 (dB) · 굵은 막대 {curShort} / 옅은 막대 {rivalShort}</p>
           <BandBars curId={curId} rivalId={rivalId} />
         </div>
         <div className="cx-reading">
-          <p className="cx-micro">한 줄 판독 · {rivalShort} 대비 어떤 음악에 유리한가</p>
+          <p className="cx-micro">구매자 언어 판독</p>
           <p className="cx-reading-line" data-testid="reading-line">
             {readingSummary(cur, rival, rivalShort)}
           </p>
@@ -86,28 +103,14 @@ export function AcousticPersonal({ curId, rivalId }: { curId: string; rivalId: s
   );
 }
 
-/** Speakers: no openly licensed anechoic curves exist, so the same 저음/중음/고음 frame shows official ranges only. */
+/** Speakers: no openly licensed anechoic curves exist, so the same Bass/Mid/Treble frame shows official ranges only. */
 export function AcousticSpeaker({ curId, rivalId }: { curId: string; rivalId: string }) {
   const cur = SPECS[curId] as SpeakerSpec;
   const rival = SPECS[rivalId] as SpeakerSpec;
   const rows = [cur, rival];
   const W = 960;
-  const parts: string[] = [];
-  if (cur.maxSplDb && rival.maxSplDb) parts.push(`최대 음량 ${formatDelta(cur.maxSplDb - rival.maxSplDb)}`);
-  if (cur.ampTotalW && rival.ampTotalW) parts.push(`앰프 출력 ${formatDelta(cur.ampTotalW - rival.ampTotalW, 'W', 0)}`);
-  parts.push(`무게 ${formatDelta(cur.weightKg - rival.weightKg, 'kg', 2)}`);
-  const low =
-    cur.rangeHz && rival.rangeHz
-      ? cur.rangeHz[0] === rival.rangeHz[0]
-        ? `가장 낮은 저음은 둘 다 ${cur.rangeHz[0]} Hz까지 냅니다.`
-        : `가장 낮은 저음은 ${cur.rangeHz[0]} Hz 대 ${rival.rangeHz[0]} Hz로 ${cur.rangeHz[0] < rival.rangeHz[0] ? cur.short : rival.short} 쪽이 더 깊게 내려갑니다.`
-      : `${rival.rangeHz ? cur.short : rival.short}의 재생 대역은 공식 미기재입니다.`;
   return (
     <div className="cx-acoustic">
-      <p className="cx-howto">
-        <b>그래프 읽는 법</b>
-        <span>막대가 왼쪽으로 길수록 더 깊은 저음까지 재생 · 제조사 공식 재생 대역 기준</span>
-      </p>
       <div className="cx-range" data-testid="speaker-range">
         <svg viewBox={`0 0 ${W} 190`} className="cx-range-svg" role="img" aria-label={`${cur.short}와 ${rival.short}의 공식 재생 대역`}>
           {data.zones.map((z, i) => {
@@ -118,19 +121,13 @@ export function AcousticSpeaker({ curId, rivalId }: { curId: string; rivalId: st
                 {i > 0 && <line x1={x0} x2={x0} y1={0} y2={160} className="cx-zone-line" />}
                 <text x={(x0 + x1) / 2} y={14} textAnchor="middle" className="cx-svg-zone">
                   {z.label}
+                <tspan className="cx-zone-en"> · {z.en.toUpperCase()}</tspan>
                 </text>
               </g>
             );
           })}
           {rows.map((s, i) => {
             const y = 48 + i * 56;
-            if (!s.rangeHz) {
-              return (
-                <text key={s.id} x={12} y={y + 16} className="cx-range-text">
-                  {s.short} · 재생 대역 공식 미기재
-                </text>
-              );
-            }
             const x0 = xOfFreq(s.rangeHz[0]);
             const x1 = xOfFreq(s.rangeHz[1]);
             return (
@@ -149,22 +146,16 @@ export function AcousticSpeaker({ curId, rivalId }: { curId: string; rivalId: st
           ))}
         </svg>
       </div>
-      <ul className="cx-zone-key cx-zone-key-on" aria-label="구간 안내">
-        {data.zones.map((z) => (
-          <li key={z.id}>
-            <b>{z.label}</b> {z.desc}
-          </li>
-        ))}
-      </ul>
       <div className="cx-acoustic-foot">
         <div className="cx-reading">
-          <p className="cx-micro">한 줄 판독 · {rival.short} 대비</p>
+          <p className="cx-micro">체급 판독</p>
           <p className="cx-reading-line" data-testid="reading-line">
-            {cur.short}는 {rival.short} 대비 {parts.join(', ')}이며, {low} {cur.batteryH ? '' : `${cur.short}는 콘센트에 꽂아 두는 거치형${rival.batteryH ? `이고 ${rival.short}는 배터리 ${rival.batteryH}시간 휴대형` : ''}입니다.`}
+            {cur.short}는 {rival.short} 대비 최대 음압 {formatDelta(cur.maxSplDb - rival.maxSplDb)}, 앰프 총출력 {formatDelta(cur.ampTotalW - rival.ampTotalW, 'W', 0)}, 무게{' '}
+            {formatDelta(cur.weightKg - rival.weightKg, 'kg')}이며 저역 재생 하한은 {cur.rangeHz[0]} Hz 대 {rival.rangeHz[0]} Hz입니다. 음색은 상단 베이스·트레블 노브와 앱 EQ로 조정합니다.
           </p>
         </div>
         <p className="cx-note">
-          블루투스 스피커는 공개 라이선스로 배포된 무향실 계측 곡선이 없어 제조사 공식 재생 대역만 같은 3구간 틀 위에 표기합니다. 실제 방 안 울림은 아래 실환경 수음 영상으로 확인하세요.
+          블루투스 스피커는 공개 라이선스로 배포된 무향실·클리펠 계측 곡선이 없어 제조사 공식 재생 대역만 같은 3구간 틀 위에 표기합니다. 실제 방 안 울림은 아래 실환경 수음 영상으로 확인하세요.
         </p>
       </div>
     </div>

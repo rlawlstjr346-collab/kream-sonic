@@ -129,7 +129,7 @@ export function TopSlimBar({
           {isNoteOpen ? (
             <>
               <IconArrowLeft size={14} />
-              <span>상품 보기</span>
+              <span>상품 페이지로 돌아가기</span>
             </>
           ) : (
             <span>기획 노트</span>

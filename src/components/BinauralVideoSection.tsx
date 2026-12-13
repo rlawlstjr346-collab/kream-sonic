@@ -46,7 +46,7 @@ export function BinauralVideoSection({ sku }: BinauralVideoSectionProps) {
 
   return (
     <section aria-label={copy.heading} data-testid="binaural-video-section" className="w-full">
-      <SectionHeader index="03" label="FIELD BINAURAL RECORDING" title={copy.heading} description={copy.description} />
+      <SectionHeader index="04" label="FIELD BINAURAL RECORDING" title={copy.heading} description={copy.description} />
 
       <div className="mt-6 grid gap-6 rounded-[14px] border border-[#EBEBEB] bg-[#F4F4F4] p-4 lg:grid-cols-[1.65fr_1fr] lg:p-6">
         {/* 16:9 official YouTube embed, starting directly at the verified test second */}

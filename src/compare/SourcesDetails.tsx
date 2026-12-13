@@ -27,7 +27,7 @@ export function SourcesDetails({ specIds, measured }: { specIds: string[]; measu
         {measured && (
           <dl className="cx-facts cx-facts-tight">
             <div><dt>원시 데이터</dt><dd>{data.source}</dd></div>
-            <div><dt>계측 장비</dt><dd>{data.rig} · 헤드폰·이어폰 {Object.keys(data.devices).length}종 동일 장비</dd></div>
+            <div><dt>계측 장비</dt><dd>{data.rig} · 헤드폰·이어폰 8종 동일 장비</dd></div>
             <div><dt>기준 타깃</dt><dd>{data.target}</dd></div>
             <div><dt>정규화</dt><dd>{data.anchorHz[0]} Hz–{data.anchorHz[1] / 1000} kHz 평균 = 0 dB · 그래프 {data.smoothing} · 대역 평균은 스무딩 전 값</dd></div>
           </dl>

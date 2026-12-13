@@ -68,12 +68,7 @@ export function App() {
 
       <div className="flex-1">
         {isNoteOpen ? (
-          <PlanningNoteView
-            onSelectCategorySku={(targetSkuId) => {
-              navigate('/', targetSkuId);
-              window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-            }}
-          />
+          <PlanningNoteView />
         ) : (
           <PdpView sku={sku} />
         )}

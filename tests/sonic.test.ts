@@ -9,7 +9,6 @@ import {
   formatKrw,
   getSkuById,
 } from '../src/data/catalog';
-import { NOTE_REFERENCE_MEDIA } from '../src/data/noteReference';
 
 const ROOT = path.resolve(__dirname, '..');
 const VERIFIED_IDS = ['62649', '348143', '178459', '190148', '109976'];
@@ -85,26 +84,15 @@ describe('Verified Field Binaural & Room Stereo YouTube Embeds', () => {
   });
 });
 
-describe('Concept Note (/note) Editorial Media, 4-Section Narrative & Category CTAs', () => {
-  it('references an existing local WebP dummy-head photo, an official overseas binaural video, and all 4 sections with zero emojis', () => {
-    const photoPath = path.join(ROOT, 'public', NOTE_REFERENCE_MEDIA.photo.imagePath.replace(/^\//, ''));
-    expect(fs.existsSync(photoPath), `Missing note photo: ${photoPath}`).toBe(true);
-    expect(NOTE_REFERENCE_MEDIA.video.videoId).toMatch(/^[a-zA-Z0-9_-]{11}$/);
-    expect(SKUS.some((s) => s.video.videoId === NOTE_REFERENCE_MEDIA.video.videoId)).toBe(false);
-    expect(NOTE_REFERENCE_MEDIA.video.watchUrl).toBe(
-      `https://www.youtube.com/watch?v=${NOTE_REFERENCE_MEDIA.video.videoId}`
-    );
-    expect(EMOJI_RE.test(NOTE_REFERENCE_MEDIA.photo.caption)).toBe(false);
-    expect(EMOJI_RE.test(NOTE_REFERENCE_MEDIA.video.caption)).toBe(false);
-
+describe('Concept Note (/note) editorial rewrite', () => {
+  it('drops external dummy-head photo, shorts embed and lecturing copy; keeps 4 sections with zero emojis', () => {
     const noteSrc = fs.readFileSync(path.join(ROOT, 'src/components/PlanningNoteView.tsx'), 'utf8');
     expect(EMOJI_RE.test(noteSrc)).toBe(false);
     expect(noteSrc).not.toMatch(/\uAD73\uC774/);
     expect(noteSrc).toContain('의식적으로');
-    expect(noteSrc).toContain('data-note-section="01"');
-    expect(noteSrc).toContain('data-note-section="02"');
-    expect(noteSrc).toContain('data-note-section="03"');
-    expect(noteSrc).toContain('data-note-section="04"');
-    expect(noteSrc).toContain('data-note-category-cta');
+    for (const n of ['01', '02', '03', '04']) expect(noteSrc).toContain(`data-note-section="${n}"`);
+    expect(noteSrc).not.toMatch(/<iframe|<img|youtube|wikimedia|중개 수수료/i);
+    expect(noteSrc).toContain('max-w-[740px]');
+    expect(fs.existsSync(path.join(ROOT, 'public/images/note/binaural-rig.webp'))).toBe(false);
   });
 });

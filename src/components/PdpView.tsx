@@ -1,16 +1,15 @@
 import { formatKrw } from '../data/catalog';
 import type { SkuItem } from '../types/sonic';
 import { useState } from 'react';
-import { AcousticPersonal, AcousticSpeaker } from '../compare/AcousticSection';
+import { AcousticPersonal, AcousticSpeaker, RivalPicker } from '../compare/AcousticSection';
 import { AnchorTabs } from '../compare/AnchorTabs';
-import { catalogFor, topThree } from '../compare/catalog';
-import { CompareDrawer } from '../compare/CompareSheet';
-import { RivalPicker } from '../compare/RivalPicker';
+import { CompareSheet } from '../compare/CompareSheet';
 import { SourcesDetails } from '../compare/SourcesDetails';
 import { SpecSection } from '../compare/SpecSection';
 import '../compare/compare.css';
-import { SKU_SPEC, SPECS } from '../compare/specs';
+import { RIVALS, SKU_SPEC, SPECS } from '../compare/specs';
 import { BinauralVideoSection } from './BinauralVideoSection';
+import { SelfRecordingSlot } from './SelfRecordingSlot';
 import { IconArrowUpRight } from './Icons';
 import { SectionHeader } from './SectionHeader';
 
@@ -110,7 +109,8 @@ export function PdpView({ sku }: PdpViewProps) {
 function CompareModule({ sku }: PdpViewProps) {
   const specId = SKU_SPEC[sku.id];
   const spec = SPECS[specId];
-  const [rivalId, setRivalId] = useState(() => topThree(specId)[0]);
+  const rivals = RIVALS[specId];
+  const [rivalId, setRivalId] = useState(rivals[0]);
   const isSpeaker = spec.kind === 'speaker';
 
   return (
@@ -119,9 +119,9 @@ function CompareModule({ sku }: PdpViewProps) {
         <SectionHeader
           id="sec-spec-title"
           index="01"
-          label="AT A GLANCE"
-          title="핵심 요약"
-          description="큰 글씨는 매일 쓰면서 체감하는 결론, 작은 글씨는 그 결론의 제조사 공식 근거입니다. 공식 문서에 없는 값은 추정하지 않고 비워 둡니다."
+          label="BUY-CRITICAL SPECS"
+          title="핵심 제원 · 궁합"
+          description="결제 전에 가장 먼저 따지는 여섯 가지를 제조사 공식 사양서 수치로만 정리했습니다. 공식 문서에 없는 값은 추정하지 않고 비워 둡니다."
         />
         <SpecSection spec={spec} />
       </section>
@@ -130,24 +130,33 @@ function CompareModule({ sku }: PdpViewProps) {
         <SectionHeader
           id="sec-acoustic-title"
           index="02"
-          label={isSpeaker ? 'OFFICIAL RANGE · HEAD TO HEAD' : 'MEASURED SOUND · HEAD TO HEAD'}
-          title="실측 음색 · 기기 비교"
+          label={isSpeaker ? 'OFFICIAL RANGE & CLASS' : 'MEASURED FREQUENCY RESPONSE'}
+          title="실측 음향 · 차음 분석"
           description={
             isSpeaker
-              ? '비교하고 싶은 스피커를 골라 공식 재생 대역·출력·무게를 저음 · 중음 · 고음 3구간 위에서 맞대어 봅니다.'
-              : '같은 계측 장비(B&K 5128)로 잰 소리 성향을 원음 기준선 위에 겹쳐 봅니다. 비교 대상을 바꾸면 그래프·막대·판독·1:1 비교가 함께 바뀝니다.'
+              ? '같은 라인업 체급 비교군과 공식 재생 대역·출력·음압을 저음 · 중음 · 고음 3구간 틀 위에서 비교합니다.'
+              : '공인 이어 시뮬레이터(B&K 5128)로 같은 조건에서 측정한 주파수 응답을 스튜디오 중립 0 dB 기준선 위에 겹쳐 봅니다. 곡선 위에 커서를 올리면 그 주파수의 두 매물 dB와 격차가 함께 표시됩니다.'
           }
+          aside={<RivalPicker ids={rivals} value={rivalId} onChange={setRivalId} />}
         />
-        <div className="cx-toolbar">
-          <RivalPicker curId={specId} value={rivalId} onChange={setRivalId} />
-        </div>
         {isSpeaker ? <AcousticSpeaker curId={specId} rivalId={rivalId} /> : <AcousticPersonal curId={specId} rivalId={rivalId} />}
-        <CompareDrawer curId={specId} rivalId={rivalId} />
+      </section>
+
+      <section id="sec-compare" className="cx-section" aria-labelledby="sec-compare-title">
+        <SectionHeader
+          id="sec-compare-title"
+          index="03"
+          label="HEAD-TO-HEAD SHEET"
+          title="경쟁 매물 1:1 비교"
+          description="위에서 고른 비교 매물과 바로 맞대어 봅니다. 실거래 시세는 KREAM 매물 화면에서 실시간으로 확인하세요."
+        />
+        <CompareSheet curId={specId} rivalId={rivalId} />
       </section>
 
       <section id="sec-field" className="cx-section" aria-label="실환경 수음 체감">
         <BinauralVideoSection sku={sku} />
-        <SourcesDetails specIds={[specId, ...catalogFor(specId)]} measured={!isSpeaker} />
+        <SelfRecordingSlot skuId={sku.id} />
+        <SourcesDetails specIds={[specId, ...rivals]} measured={!isSpeaker} />
       </section>
     </div>
   );
