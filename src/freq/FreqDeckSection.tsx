@@ -22,6 +22,14 @@ const COPY = {
   earphone: { title: ['How other', 'earbuds sound'], listen: 'Earbuds on' },
 } as const;
 
+/** Pause the YouTube field recording above (embed is built with enablejsapi=1). */
+const pauseFieldVideo = () => {
+  const msg = JSON.stringify({ event: 'command', func: 'pauseVideo', args: [] });
+  document
+    .querySelectorAll<HTMLIFrameElement>('[data-testid="binaural-youtube-iframe"]')
+    .forEach((f) => f.contentWindow?.postMessage(msg, 'https://www.youtube.com'));
+};
+
 const glyphId = (deck: DeckId, id: string) => (deck === 'earphone' && id === 'reference' ? 'iem-reference' : id);
 
 export function FreqDeckSection({ sku }: { sku: SkuItem }) {
@@ -109,6 +117,7 @@ function Deck({ deckId, focusId }: { deckId: DeckId; focusId: string }) {
   const ensurePlaying = useCallback(() => {
     const e = engineRef.current;
     if (e && !e.playing) {
+      pauseFieldVideo();
       void e.play();
       setPlaying(true);
     }

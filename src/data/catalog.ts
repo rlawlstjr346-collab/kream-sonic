@@ -171,5 +171,7 @@ export function buildYoutubeEmbedUrl(videoId: string, startSeconds?: number, aut
   }
   params.set('rel', '0');
   params.set('modestbranding', '1');
+  // Lets the freq deck send a pauseVideo postMessage so the two audio sources never overlap.
+  params.set('enablejsapi', '1');
   return `https://www.youtube.com/embed/${videoId}?${params.toString()}`;
 }

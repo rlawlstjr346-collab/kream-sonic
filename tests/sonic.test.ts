@@ -77,10 +77,10 @@ describe('Verified Field Binaural & Room Stereo YouTube Embeds', () => {
 
   it('builds official YouTube embed URLs starting directly at defaultStart and supports autoplay on chip click', () => {
     expect(buildYoutubeEmbedUrl('GDoC4uQfTQo', 163, false)).toBe(
-      'https://www.youtube.com/embed/GDoC4uQfTQo?start=163&rel=0&modestbranding=1'
+      'https://www.youtube.com/embed/GDoC4uQfTQo?start=163&rel=0&modestbranding=1&enablejsapi=1'
     );
     expect(buildYoutubeEmbedUrl('xn6UVcgXx18', 17, true)).toBe(
-      'https://www.youtube.com/embed/xn6UVcgXx18?start=17&autoplay=1&rel=0&modestbranding=1'
+      'https://www.youtube.com/embed/xn6UVcgXx18?start=17&autoplay=1&rel=0&modestbranding=1&enablejsapi=1'
     );
   });
 });
