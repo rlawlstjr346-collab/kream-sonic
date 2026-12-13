@@ -1,8 +1,16 @@
 import { formatKrw } from '../data/catalog';
 import type { SkuItem } from '../types/sonic';
-import { FreqDeckSection } from '../freq/FreqDeckSection';
+import { useState } from 'react';
+import { AcousticPersonal, AcousticSpeaker, RivalPicker } from '../compare/AcousticSection';
+import { AnchorTabs } from '../compare/AnchorTabs';
+import { CompareSheet } from '../compare/CompareSheet';
+import { SourcesDetails } from '../compare/SourcesDetails';
+import { SpecSection } from '../compare/SpecSection';
+import '../compare/compare.css';
+import { RIVALS, SKU_SPEC, SPECS } from '../compare/specs';
 import { BinauralVideoSection } from './BinauralVideoSection';
 import { IconArrowUpRight } from './Icons';
+import { SectionHeader } from './SectionHeader';
 
 interface PdpViewProps {
   sku: SkuItem;
@@ -89,11 +97,65 @@ export function PdpView({ sku }: PdpViewProps) {
         </aside>
       </div>
 
-      {/* 01 field recording -> 02 measured analysis, spanning the exact hero width */}
-      <div id="section-detail" className="mt-14 border-t border-[#EBEBEB] pt-12">
-        <BinauralVideoSection sku={sku} />
-        <FreqDeckSection sku={sku} />
-      </div>
+      <AnchorTabs />
+
+      {/* Keyed by SKU so the competitor selection resets to that product's default rival. */}
+      <CompareModule key={sku.id} sku={sku} />
     </main>
+  );
+}
+
+function CompareModule({ sku }: PdpViewProps) {
+  const specId = SKU_SPEC[sku.id];
+  const spec = SPECS[specId];
+  const rivals = RIVALS[specId];
+  const [rivalId, setRivalId] = useState(rivals[0]);
+  const isSpeaker = spec.kind === 'speaker';
+
+  return (
+    <div className="cx-module">
+      <section id="sec-spec" className="cx-section" aria-labelledby="sec-spec-title">
+        <SectionHeader
+          id="sec-spec-title"
+          index="01"
+          label="BUY-CRITICAL SPECS"
+          title="핵심 제원 · 궁합"
+          description="결제 전에 가장 먼저 따지는 여섯 가지를 제조사 공식 사양서 수치로만 정리했습니다. 공식 문서에 없는 값은 추정하지 않고 비워 둡니다."
+        />
+        <SpecSection spec={spec} />
+      </section>
+
+      <section id="sec-acoustic" className="cx-section" aria-labelledby="sec-acoustic-title">
+        <SectionHeader
+          id="sec-acoustic-title"
+          index="02"
+          label={isSpeaker ? 'OFFICIAL RANGE & CLASS' : 'MEASURED FREQUENCY RESPONSE'}
+          title="실측 음향 · 차음 분석"
+          description={
+            isSpeaker
+              ? '같은 라인업 체급 비교군과 공식 재생 대역·출력·음압을 저음 · 중음 · 고음 3구간 틀 위에서 비교합니다.'
+              : '공인 이어 시뮬레이터(B&K 5128)로 같은 조건에서 측정한 주파수 응답을 스튜디오 중립 0 dB 기준선 위에 겹쳐 봅니다. 곡선 위에 커서를 올리면 그 주파수의 두 매물 dB와 격차가 함께 표시됩니다.'
+          }
+          aside={<RivalPicker ids={rivals} value={rivalId} onChange={setRivalId} />}
+        />
+        {isSpeaker ? <AcousticSpeaker curId={specId} rivalId={rivalId} /> : <AcousticPersonal curId={specId} rivalId={rivalId} />}
+      </section>
+
+      <section id="sec-compare" className="cx-section" aria-labelledby="sec-compare-title">
+        <SectionHeader
+          id="sec-compare-title"
+          index="03"
+          label="HEAD-TO-HEAD SHEET"
+          title="경쟁 매물 1:1 비교"
+          description="위에서 고른 비교 매물과 바로 맞대어 봅니다. 실거래 시세는 KREAM 매물 화면에서 실시간으로 확인하세요."
+        />
+        <CompareSheet curId={specId} rivalId={rivalId} />
+      </section>
+
+      <section id="sec-field" className="cx-section" aria-label="실환경 수음 체감">
+        <BinauralVideoSection sku={sku} />
+        <SourcesDetails specIds={[specId, ...rivals]} measured={!isSpeaker} />
+      </section>
+    </div>
   );
 }

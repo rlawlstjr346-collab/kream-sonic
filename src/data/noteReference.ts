@@ -16,3 +16,11 @@ export const NOTE_REFERENCE_MEDIA = {
       '글로벌 음향 제조사 Sennheiser가 공식 채널에서 직접 공개한 바이노럴 비교 테스트. 별도의 점수나 수식어 없이, 청취자가 자신의 이어폰으로 모델별 음색과 공간감 차이를 직접 판단하도록 구성한 공식 사례입니다.',
   },
 } as const;
+
+/** Benchmark references cited in the note (each verified to answer HTTP 200 on 2026-12-13). */
+export const NOTE_REFERENCE_LINKS = [
+  { kind: '스펙 위계 벤치마크', title: 'Apple — AirPods 모델 비교하기', url: 'https://www.apple.com/kr/airpods/compare/' },
+  { kind: '계측 방법론', title: 'RTINGS — Headphones Frequency Response Test', url: 'https://www.rtings.com/headphones/tests/sound-quality/frequency-response' },
+  { kind: '비교 도구 벤치마크', title: 'RTINGS — Headphones Compare Tool', url: 'https://www.rtings.com/headphones/tools/compare' },
+  { kind: '실측 원시 데이터', title: 'AutoEq — jaakkopasanen/AutoEq (MIT)', url: 'https://github.com/jaakkopasanen/AutoEq' },
+] as const;

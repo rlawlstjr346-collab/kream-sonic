@@ -48,6 +48,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Sticky header + anchor bar heights (header height is re-published at runtime by TopSlimBar). */
+:root {
+  --header-h: 102px;
+  --anchor-h: 49px;
+}
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 57px;
+  }
+}
+
 /* Tactile press: GPU transform only, physical ease-out */
 .sonic-press {
   transition-property: color, background-color, border-color, transform;

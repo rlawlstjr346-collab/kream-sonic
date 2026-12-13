@@ -1,5 +1,5 @@
-/** Graph geometry, spline path and morph easing for the ±10 dB response plot (ported from kream-freq). */
-export const GRAPH = { w: 960, h: 300, top: 20, dbPerUnit: 13, range: 10 } as const;
+/** Graph geometry, spline path and morph easing for the ±10 dB overlay chart. */
+export const GRAPH = { w: 960, h: 354, top: 44, dbPerUnit: 13, range: 10 } as const;
 export const CLAMP_DB = 11.5;
 
 export const yOfDb = (db: number) =>
@@ -69,7 +69,7 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number) {
   };
 }
 
-export const MORPH_MS = 167;
+export const MORPH_MS = 160;
 export const morphEase = cubicBezier(0.28, 0.75, 0.52, 1.0);
 
 export function formatHz(f: number): string {

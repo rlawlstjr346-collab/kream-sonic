@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react';
 import { AUDIO_CATEGORIES, SKUS } from '../data/catalog';
 import type { SkuId } from '../types/sonic';
 import { IconArrowLeft } from './Icons';
@@ -69,12 +70,26 @@ export function TopSlimBar({
   isNoteOpen,
   onToggleNote,
 }: TopSlimBarProps) {
+  const ref = useRef<HTMLElement>(null);
+
+  // Publish the rendered header height (1 row desktop / 2 rows mobile) so the sticky anchor bar
+  // and every section's scroll-margin-top sit exactly below it instead of under it.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const set = () => document.documentElement.style.setProperty('--header-h', `${el.getBoundingClientRect().height}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   return (
     <header
-      className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-sm border-b"
-      style={{ borderColor: 'rgba(0, 0, 0, 0.06)' }}
+      ref={ref}
+      className="sticky top-0 z-40 w-full border-b border-[#EBEBEB] bg-white"
     >
-      <div className="mx-auto flex h-[52px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto flex h-[56px] max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
         {/* Left: Clean Neutral Wordmark */}
         <button
           type="button"
@@ -124,10 +139,7 @@ export function TopSlimBar({
 
       {/* Mobile & Tablet (< lg): Clean dedicated horizontal-scroll category tab strip with zero clipping */}
       {!isNoteOpen && (
-        <div
-          className="lg:hidden w-full border-t bg-white/95"
-          style={{ borderColor: 'rgba(0, 0, 0, 0.05)' }}
-        >
+        <div className="lg:hidden w-full border-t border-[#EBEBEB] bg-white">
           <CategoryTabStrip
             activeSkuId={activeSkuId}
             onSelectSku={onSelectSku}

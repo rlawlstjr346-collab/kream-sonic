@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { AUDIO_CATEGORIES, buildYoutubeEmbedUrl } from '../data/catalog';
-import { NOTE_REFERENCE_MEDIA } from '../data/noteReference';
+import { NOTE_REFERENCE_LINKS, NOTE_REFERENCE_MEDIA } from '../data/noteReference';
 import type { SkuId } from '../types/sonic';
 import { IconArrowUpRight } from './Icons';
 
@@ -61,6 +61,9 @@ export function PlanningNoteView({ onSelectCategorySku }: PlanningNoteViewProps)
             </h2>
             <div className="mt-5 space-y-5 text-[17px] sm:text-[19px] leading-[1.85] text-[#262626]">
               <p>
+                지금 KREAM 음향 상세페이지에는 흰 배경 단품 사진과 모델번호·발매일·발매가·컬러 네 줄의 메타 정보만 있습니다. 착용감과 무게, iPhone·Galaxy 코덱 궁합, 차음과 음색을 확인하려면 소비자는 외부 리뷰 대여섯 곳을 오가야 하고, 그 마찰이 결제 직전의 이탈로 이어집니다.
+              </p>
+              <p>
                 기업과 플랫폼 입장에서 기기의 실성능과 체감 정보를 직접 제공하는 일은 측정 객관성이나 입점 브랜드와의 관계 면에서 분명 부담스러울 수 있습니다. 특정 모델에 임의의 점수를 매기거나 주관적 표현으로 순위를 세우는 순간, 브랜드와 소비자 모두에게 공정성 논란이 생기기 때문입니다.
               </p>
               <p>
@@ -75,7 +78,7 @@ export function PlanningNoteView({ onSelectCategorySku }: PlanningNoteViewProps)
                 입니다.
               </p>
               <p>
-                제조사가 내세우는 &ldquo;-42dB 노이즈캔슬링&rdquo;이나 출력 와트 같은 스펙 표를 나열하는 대신, 동일한 현장 소음과 룸 환경에서 녹음된 실제 사운드 변화를 있는 그대로 들려줌으로써 판단의 주체를 소비자의 귀로 되돌려 줍니다.
+                제조사가 내세우는 단일 수치를 앞세우는 데 그치지 않고, 결제 직전에 따지는 공식 제원은 위계 있게 정리하되 동일한 현장 소음과 룸 환경에서 녹음된 실제 사운드 변화를 있는 그대로 들려줌으로써 판단의 주체를 소비자의 귀로 되돌려 줍니다.
               </p>
             </div>
           </section>
@@ -159,14 +162,17 @@ export function PlanningNoteView({ onSelectCategorySku }: PlanningNoteViewProps)
               className="mt-9 sm:mt-10 space-y-5 text-[17px] sm:text-[19px] leading-[1.85] text-[#262626]"
             >
               <p>
-                현장 수음 위에는 오피셜 객관 지표를 한 겹 더 쌓았습니다. 상품란의 영상 바로 아래에서 공인 이어 시뮬레이터(GRAS 43AG·Brüel &amp; Kjær 5128)로 측정해 AutoEq에 공개된 주파수 응답을 스튜디오 중립 0 dB 기준선 위에 ±10 dB 그래프로 겹쳐 보여 주고, 같은 실녹음 루프를 기기별 실측 필터로 바꿔 가며 들려줍니다. 영상이 &lsquo;어떤 환경에서 어떻게 들리는가&rsquo;를 전한다면, 그래프는 &lsquo;왜 그렇게 들리는가&rsquo;를 숫자로 설명합니다. 점수나 순위 없이 기준선 대비 편차만 보여 주기 때문에 앞서 말한 중립 원칙과도 그대로 맞닿아 있습니다.
+                현장 수음 위에는 두 겹의 객관 지표를 더했습니다. 먼저 Apple의 모델 비교 페이지처럼 무게·코덱 궁합·배터리·차음 하드웨어·통화 마이크·단자 여섯 가지를 제조사 공식 사양서 수치로만 위계 있게 정리하고, 공식 문서에 없는 값은 추정하지 않고 비워 둡니다. 이어 RTINGS의 비교 도구처럼 공인 이어 시뮬레이터(Brüel &amp; Kjær 5128)로 같은 조건에서 측정해 AutoEq에 공개된 주파수 응답을 스튜디오 중립 0 dB 기준선 위에 ±10 dB로 겹치고, 현재 매물(실선)과 경쟁 매물(점선)의 대역별 격차를 dB 단위로 보여 줍니다.
+              </p>
+              <p>
+                영상이 &lsquo;어떤 환경에서 어떻게 들리는가&rsquo;를 전한다면, 제원과 곡선은 &lsquo;왜 그렇게 들리는가&rsquo;를 숫자로 설명합니다. 점수나 순위 없이 기준선 대비 편차만 보여 주기 때문에 앞서 말한 중립 원칙과도 그대로 맞닿아 있습니다.
               </p>
               <p>
                 즉 KREAM 상품란은{' '}
                 <strong className="font-bold text-[#111111]">
-                  오피셜 객관 지표(공인 이어 시뮬레이터 실측 ±10 dB 주파수 데이터)와 기업 체감 수음(현장 차음·공간 수음)이 서로를 검증하는 이중 구조
+                  오피셜 객관 지표(제조사 공식 제원 · 공인 이어 시뮬레이터 실측 ±10 dB 주파수 데이터)와 기업 체감 수음(현장 차음·공간 수음)이 서로를 검증하는 삼각 검증 구조
                 </strong>
-                를 갖추게 됩니다. 이 구조는 향후 검수센터에서 이어 시뮬레이터 계측과 누음·통화 표준 수음까지 직접 수행하는 단계로 이어져, 외부 리뷰에 기대지 않고도 소비자가 의식적으로 KREAM의 기준을 먼저 찾게 만드는 근거가 됩니다.
+                를 갖추게 됩니다. 이 구조는 향후 KREAM 오프라인 검수센터에서 표준 이어 시뮬레이터 계측과 차음·누음·통화 표준 수음까지 직접 수행하는 파이프라인으로 확장되어, 중고·리퍼 음향 기기의 검수 신뢰도를 높이는 동시에 외부 리뷰에 기대지 않고도 소비자가 의식적으로 KREAM의 기준을 먼저 찾게 만드는 역유입의 근거가 됩니다.
               </p>
             </div>
           </section>
@@ -209,6 +215,32 @@ export function PlanningNoteView({ onSelectCategorySku }: PlanningNoteViewProps)
             </div>
           </section>
         </div>
+
+        {/* Verified reference links */}
+        <section
+          data-note-references
+          aria-label="참고 레퍼런스"
+          className="mt-16 sm:mt-20 pt-10 border-t"
+          style={{ borderColor: 'rgba(0, 0, 0, 0.08)' }}
+        >
+          <h2 className="font-mono-tech text-[13px] font-bold tracking-[0.1em] uppercase text-[#666666]">References</h2>
+          <ul className="mt-5 divide-y divide-[#EBEBEB] border-y border-[#EBEBEB]">
+            {NOTE_REFERENCE_LINKS.map((r) => (
+              <li key={r.url} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-baseline sm:gap-6">
+                <span className="shrink-0 text-[13px] font-semibold text-[#666666] sm:w-[9.5em]">{r.kind}</span>
+                <a
+                  href={r.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[16px] text-[#222222] underline underline-offset-[3px] hover:text-[#111111]"
+                >
+                  <span>{r.title}</span>
+                  <IconArrowUpRight size={14} />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
 
         {/* Bottom Category Experience Navigation Buttons */}
         <div
